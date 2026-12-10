@@ -60,7 +60,7 @@ jobs:
           manifest_path = Path("provenance/dataset_manifest.json")
           data_dir = Path("data/raw/FashionMNIST/raw")
 
-          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
 
           for entry in manifest["files"]:
               path = data_dir / entry["file"]
