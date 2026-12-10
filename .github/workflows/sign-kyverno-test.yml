@@ -1,0 +1,60 @@
+﻿name: Build and Sign Kyverno Test Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-sign:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push test image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.kyverno-test
+          push: true
+          tags: ghcr.io/salmagarboune/kyverno-test:1.0.0
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4
+        with:
+          cosign-release: v3.1.6
+
+      - name: Sign test image with Cosign
+        env:
+          IMAGE: ghcr.io/salmagarboune/kyverno-test
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+      - name: Verify test image signature
+        env:
+          IMAGE: ghcr.io/salmagarboune/kyverno-test
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign verify "${IMAGE}@${DIGEST}" \
+            --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/sign-kyverno-test.yml@refs/heads/main" \
+            --certificate-oidc-issuer="https://token.actions.githubusercontent.com"
+
+      - name: Display published digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "Signed image digest: ${DIGEST}"
