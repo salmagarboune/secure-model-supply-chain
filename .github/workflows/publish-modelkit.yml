@@ -146,3 +146,29 @@ jobs:
           cosign verify "${IMAGE}@${DIGEST}" \
             --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com"
+
+      - name: Generate SLSA provenance predicate
+        run: |
+          python3 provenance/generate_slsa_predicate.py \
+            --output provenance/slsa-predicate.json
+
+      - name: Attest ModelKit provenance with Cosign
+        env:
+          IMAGE: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit
+          DIGEST: ${{ steps.modelkit.outputs.digest }}
+        run: |
+          cosign attest --yes \
+            --type slsaprovenance1 \
+            --predicate provenance/slsa-predicate.json \
+            "${IMAGE}@${DIGEST}"
+
+      - name: Verify ModelKit provenance attestation
+        env:
+          IMAGE: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit
+          DIGEST: ${{ steps.modelkit.outputs.digest }}
+        run: |
+          cosign verify-attestation \
+            --type slsaprovenance1 \
+            --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
+            --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+            "${IMAGE}@${DIGEST}"
