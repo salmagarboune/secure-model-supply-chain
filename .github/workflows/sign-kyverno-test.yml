@@ -35,7 +35,7 @@ jobs:
           tags: ghcr.io/salmagarboune/kyverno-test:1.0.0
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v4
+        uses: sigstore/cosign-installer@v4.1.4
         with:
           cosign-release: v3.1.6
 
