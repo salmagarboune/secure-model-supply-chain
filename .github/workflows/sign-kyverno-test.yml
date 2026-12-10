@@ -57,4 +57,5 @@ jobs:
       - name: Display published digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: echo "Signed image digest: ${DIGEST}"
+        run: |
+          echo "Signed image digest: ${DIGEST}"
