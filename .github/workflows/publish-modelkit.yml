@@ -1,0 +1,109 @@
+name: Publish Fashion-MNIST ModelKit to GHCR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-modelkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install KitOps CLI
+        uses: jozu-ai/gh-kit-setup@v1.0.0
+        with:
+          version: v1.17.0
+
+      - name: Download Fashion-MNIST dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          DATA_DIR="data/raw/FashionMNIST/raw"
+          mkdir -p "$DATA_DIR"
+
+          BASE_URL="http://fashion-mnist.s3-website.eu-central-1.amazonaws.com"
+
+          FILES=(
+            train-images-idx3-ubyte
+            train-labels-idx1-ubyte
+            t10k-images-idx3-ubyte
+            t10k-labels-idx1-ubyte
+          )
+
+          for FILE in "${FILES[@]}"; do
+            echo "Downloading $FILE.gz"
+            curl -fL "$BASE_URL/$FILE.gz" -o "$DATA_DIR/$FILE.gz"
+            gzip -dk "$DATA_DIR/$FILE.gz"
+          done
+
+      - name: Verify dataset SHA-256 against manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("provenance/dataset_manifest.json")
+          data_dir = Path("data/raw/FashionMNIST/raw")
+
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          for entry in manifest["files"]:
+              path = data_dir / entry["file"]
+
+              if not path.is_file():
+                  raise SystemExit(f"ERROR: Missing file: {path}")
+
+              size = path.stat().st_size
+              digest = hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+              if size != entry["size_bytes"]:
+                  raise SystemExit(f"ERROR: Size mismatch: {path.name}")
+
+              if digest != entry["sha256"].upper():
+                  raise SystemExit(f"ERROR: SHA-256 mismatch: {path.name}")
+
+              print(f"OK: {path.name} | {size} bytes | SHA-256 verified")
+
+          print("Dataset integrity verification: SUCCESS")
+          PY
+
+      - name: Verify KitOps installation
+        run: kit version
+
+      - name: Login to GitHub Container Registry
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GITHUB_TOKEN" |
+            kit login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Package and publish ModelKit
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          kit pack . \
+            -t ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0 \
+            --push
+
+      - name: Verify published ModelKit
+        run: |
+          kit inspect --remote \
+            ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0
