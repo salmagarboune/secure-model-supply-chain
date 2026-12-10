@@ -1,0 +1,38 @@
+﻿{
+    "manifest_version":  "1.0",
+    "dataset":  {
+                    "name":  "Fashion-MNIST",
+                    "source":  "torchvision.datasets.FashionMNIST",
+                    "dimensions":  "28x28",
+                    "channels":  1,
+                    "classes":  10,
+                    "splits":  {
+                                   "training":  54000,
+                                   "validation":  6000,
+                                   "test":  10000
+                               }
+                },
+    "hash_algorithm":  "SHA-256",
+    "files":  [
+                  {
+                      "file":  "t10k-images-idx3-ubyte",
+                      "size_bytes":  7840016,
+                      "sha256":  "5B4141F0AFBAD91EDEBE8549F8FCFFE087EA10CA49F1DBEF5C9A5CD8815CE37B"
+                  },
+                  {
+                      "file":  "t10k-labels-idx1-ubyte",
+                      "size_bytes":  10008,
+                      "sha256":  "0402A96D92FD2663957122CEB108A494C5AF83DAB82D92729DF917D7DEC38C34"
+                  },
+                  {
+                      "file":  "train-images-idx3-ubyte",
+                      "size_bytes":  47040016,
+                      "sha256":  "C59F468A2F672DC815687FE0F83887768D799FD8A3F3276145D20F83AA44D888"
+                  },
+                  {
+                      "file":  "train-labels-idx1-ubyte",
+                      "size_bytes":  60008,
+                      "sha256":  "BAD3541B69D912435C50BB6BA87BEC294FF4F6A2E1246121D8633921760443D9"
+                  }
+              ]
+}

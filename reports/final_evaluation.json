@@ -1,0 +1,5 @@
+{
+    "test_loss": 0.2372161136690978,
+    "test_accuracy": 91.38,
+    "test_samples": 10000
+}

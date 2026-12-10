@@ -1,0 +1,103 @@
+﻿{
+    "model": {
+        "name": "FashionCNN",
+        "framework": "PyTorch",
+        "architecture": "Convolutional Neural Network",
+        "input_shape": [1, 28, 28],
+        "num_classes": 10,
+        "parameters": 421642,
+        "weights_file": "artifacts/fashion_cnn.pth",
+        "serialization": "PyTorch state_dict"
+    },
+    "architecture": {
+        "layers": [
+            {
+                "type": "Conv2d",
+                "input_channels": 1,
+                "output_channels": 32,
+                "kernel_size": 3,
+                "padding": 1
+            },
+            {
+                "type": "ReLU"
+            },
+            {
+                "type": "MaxPool2d",
+                "kernel_size": 2
+            },
+            {
+                "type": "Conv2d",
+                "input_channels": 32,
+                "output_channels": 64,
+                "kernel_size": 3,
+                "padding": 1
+            },
+            {
+                "type": "ReLU"
+            },
+            {
+                "type": "MaxPool2d",
+                "kernel_size": 2
+            },
+            {
+                "type": "Flatten"
+            },
+            {
+                "type": "Linear",
+                "input_features": 3136,
+                "output_features": 128
+            },
+            {
+                "type": "ReLU"
+            },
+            {
+                "type": "Linear",
+                "input_features": 128,
+                "output_features": 10
+            }
+        ]
+    },
+    "dataset": {
+        "name": "Fashion-MNIST",
+        "source": "torchvision.datasets.FashionMNIST",
+        "image_size": [28, 28],
+        "channels": 1,
+        "classes": [
+            "T-shirt/top",
+            "Trouser",
+            "Pullover",
+            "Dress",
+            "Coat",
+            "Sandal",
+            "Shirt",
+            "Sneaker",
+            "Bag",
+            "Ankle boot"
+        ],
+        "splits": {
+            "training": 54000,
+            "validation": 6000,
+            "test": 10000
+        }
+    },
+    "preprocessing": {
+        "transformation": "ToTensor",
+        "pixel_range": [0.0, 1.0]
+    },
+    "training": {
+        "epochs": 5,
+        "batch_size": 64,
+        "learning_rate": 0.001,
+        "optimizer": "Adam",
+        "loss": "CrossEntropyLoss",
+        "random_seed": 42,
+        "device": "CPU",
+        "model_selection": "Best validation accuracy"
+    },
+    "evaluation": {
+        "validation_accuracy_percent": 91.42,
+        "test_accuracy_percent": 91.38,
+        "test_loss": 0.2372,
+        "test_samples": 10000
+    }
+}

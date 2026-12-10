@@ -1,0 +1,1 @@
+{"summary": {"total_issues_by_severity": {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}, "total_issues": 0, "input_path": "/models/fashion_cnn.pth", "absolute_path": "/models", "modelscan_version": "0.8.8", "timestamp": "2026-12-09T17:11:51.675398", "scanned": {"total_scanned": 1, "scanned_files": ["fashion_cnn.pth:fashion_cnn/data.pkl"]}}, "issues": [], "errors": []}

@@ -1,0 +1,17 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.venv314/
+
+# Données brutes Fashion-MNIST (référence conservée dans provenance/)
+data/raw/
+
+# Sauvegardes temporaires des dépendances
+requirements.utf16.bak
+
+# Paquets temporaires téléchargés pour les tests
+reports/wheels_test/
