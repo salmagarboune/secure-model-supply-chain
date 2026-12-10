@@ -14,6 +14,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -107,3 +108,41 @@ jobs:
         run: |
           kit inspect --remote \
             ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0
+
+      - name: Capture published ModelKit digest
+        id: modelkit
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0"
+          kit inspect --remote "$IMAGE" | tee modelkit-inspect.json
+          DIGEST="$(python3 -c 'import json; print(json.load(open("modelkit-inspect.json", encoding="utf-8"))["digest"])')"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Resolved ModelKit digest: $DIGEST"
+
+      - name: Login to GHCR for Cosign
+        uses: docker/login-action@v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Sign ModelKit with Cosign (keyless)
+        env:
+          IMAGE: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit
+          DIGEST: ${{ steps.modelkit.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+      - name: Verify ModelKit signature
+        env:
+          IMAGE: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit
+          DIGEST: ${{ steps.modelkit.outputs.digest }}
+        run: |
+          cosign verify "${IMAGE}@${DIGEST}" \
+            --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
+            --certificate-oidc-issuer="https://token.actions.githubusercontent.com"
