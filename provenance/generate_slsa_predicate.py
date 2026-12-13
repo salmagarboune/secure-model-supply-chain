@@ -14,6 +14,7 @@ def required_env(name):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--modelkit-tag", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
@@ -73,7 +74,29 @@ def main():
             "uri": f"urn:fashion-mnist:raw:{filename}",
             "digest": {"sha256": actual_sha256}
         })
+    for filename in [
+        "artifacts/fashion_cnn.safetensors",
+        "security/release_policy.json",
+        "reports/sbom-input/requirements.txt",
+        "reports/release-v1.2.0/sbom-ci.cdx.json",
+        "reports/release-v1.2.0/trivy-ci.json",
+        "reports/security_tests/model_validation.json"
+    ]:
+        path = Path(filename)
 
+        if not path.is_file():
+            raise SystemExit(
+                f"Missing release dependency: {filename}"
+            )
+
+        dependencies.append({
+            "uri": f"urn:modelkit:release-input:{filename}",
+            "digest": {
+                "sha256": hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+            }
+        })
     predicate = {
         "buildDefinition": {
             "buildType": (
@@ -84,7 +107,7 @@ def main():
                 "repository": repository,
                 "ref": ref,
                 "workflow": workflow_ref,
-                "modelkitTag": "1.1.0"
+                "modelkitTag": args.modelkit_tag
             },
             "internalParameters": {
                 "kitopsVersion": "1.17.0"

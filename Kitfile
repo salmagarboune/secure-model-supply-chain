@@ -46,29 +46,20 @@ datasets:
     path: ./data/raw/FashionMNIST/raw/t10k-labels-idx1-ubyte
 
 docs:
-  - path: ./config/model_config.json
-    description: Model architecture and training configuration.
-  - path: ./provenance/dataset_manifest.json
-    description: Dataset metadata and SHA-256 checksums.
-  - path: ./reports/final_evaluation.json
-    description: Final test evaluation metrics.
-  - path: ./reports/training_history.json
-    description: Training and validation history.
-  - path: ./reports/class_distribution.png
-    description: Dataset class distribution visualization.
-  - path: ./reports/fashion_mnist_samples.png
-    description: Fashion-MNIST sample images.
-  - path: ./requirements.txt
-    description: Python dependencies with security remediations.
-  - path: ./reports/modelscan_report.json
-    description: ModelScan security scan report.
-  - path: ./reports/sbom-trivy.cdx.json
-    description: CycloneDX software bill of materials.
-  - path: ./reports/trivy_report.json
-    description: Trivy vulnerability scan report.
-  - path: ./reports/serialization/conversion_report.json
-    description: Model serialization conversion evidence.
-  - path: ./reports/serialization/prediction_comparison.json
-    description: Full dataset prediction equivalence results.
-  - path: ./reports/serialization/safetensors_evaluation.json
-    description: Evaluation of the Safetensors model.
+  - path: ./reports/sbom-input/requirements.txt
+    description: Resolved CI Python dependencies.
+
+  - path: ./reports/release-v1.2.0/modelscan-legacy.json
+    description: ModelScan inspection of the legacy checkpoint.
+
+  - path: ./reports/release-v1.2.0/sbom-ci.cdx.json
+    description: CycloneDX SBOM of resolved CI dependencies.
+
+  - path: ./reports/release-v1.2.0/trivy-ci.json
+    description: CI dependency vulnerability scan.
+
+  - path: ./reports/security_tests/model_validation.json
+    description: Production Safetensors validation results.
+
+  - path: ./security/release_policy.json
+    description: Model release security policy.

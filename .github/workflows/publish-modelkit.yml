@@ -7,7 +7,14 @@ permissions:
   contents: read
 
 jobs:
+  security-validation:
+    uses: ./.github/workflows/security-ci.yml
+    permissions:
+      contents: read
+
   publish-modelkit:
+    needs: security-validation
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -101,20 +108,20 @@ jobs:
           set -euo pipefail
 
           kit pack . \
-            -t ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0 \
+            -t ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.2.0 \
             --push
 
       - name: Verify published ModelKit
         run: |
           kit inspect --remote \
-            ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0
+            ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.2.0
 
       - name: Capture published ModelKit digest
         id: modelkit
         shell: bash
         run: |
           set -euo pipefail
-          IMAGE="ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0"
+          IMAGE="ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.2.0"
           kit inspect --remote "$IMAGE" | tee modelkit-inspect.json
           DIGEST="$(python3 -c 'import json; print(json.load(open("modelkit-inspect.json", encoding="utf-8"))["digest"])')"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
@@ -150,8 +157,8 @@ jobs:
       - name: Generate SLSA provenance predicate
         run: |
           python3 provenance/generate_slsa_predicate.py \
+            --modelkit-tag 1.2.0 \
             --output provenance/slsa-predicate.json
-
       - name: Attest ModelKit provenance with Cosign
         env:
           IMAGE: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit
@@ -172,3 +179,9 @@ jobs:
             --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
             "${IMAGE}@${DIGEST}"
+       
+      - name: Download validated security evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: security-evidence
+          path: reports
