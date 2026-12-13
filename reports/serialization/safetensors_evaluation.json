@@ -1,0 +1,8 @@
+{
+    "model": "fashion_cnn.safetensors",
+    "serialization_format": "safetensors",
+    "model_sha256": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182",
+    "test_loss": 0.23695260829925538,
+    "test_accuracy": 91.38,
+    "test_samples": 10000
+}

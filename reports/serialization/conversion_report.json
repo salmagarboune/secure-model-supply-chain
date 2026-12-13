@@ -1,0 +1,14 @@
+{
+    "original_format": "pth",
+    "converted_format": "safetensors",
+    "original_size_bytes": 1690437,
+    "converted_size_bytes": 1687424,
+    "original_sha256": "6626d750dfdb309fb7575b6b5e6134c6bc96f73fc9afc6db76c9ab3d2f4a7438",
+    "converted_sha256": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182",
+    "original_load_time_seconds": 0.04913119995035231,
+    "converted_load_time_seconds": 0.09256879996974021,
+    "tensor_count": 8,
+    "tensor_element_count": 421642,
+    "tensor_equivalence": true,
+    "original_model_preserved": true
+}

@@ -1,0 +1,9 @@
+{
+    "test_samples": 10000,
+    "original_accuracy": 91.38,
+    "safetensors_accuracy": 91.38,
+    "prediction_mismatches": 0,
+    "prediction_agreement_percent": 100.0,
+    "maximum_logit_difference": 0.0,
+    "prediction_equivalence": true
+}
