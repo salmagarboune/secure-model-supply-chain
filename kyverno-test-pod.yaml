@@ -1,0 +1,9 @@
+﻿apiVersion: v1
+kind: Pod
+metadata:
+  name: kyverno-signed-test
+  namespace: default
+spec:
+  containers:
+    - name: test
+      image: ghcr.io/salmagarboune/kyverno-test:1.0.0

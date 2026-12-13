@@ -1,0 +1,15 @@
+{
+    "attack": "Label flipping",
+    "poison_rate": 0.2,
+    "poisoned_labels": 10800,
+    "training_samples": 54000,
+    "validation_samples": 6000,
+    "test_samples": 10000,
+    "epochs": 5,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "seed": 42,
+    "poison_seed": 2026,
+    "test_loss": 0.4671944307673509,
+    "test_accuracy": 90.76
+}

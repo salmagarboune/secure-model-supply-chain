@@ -1,0 +1,366 @@
+{
+    "test_samples": 10000,
+    "original_accuracy": 91.38,
+    "poisoned_accuracy": 90.76,
+    "degradation_percentage_points": 0.6199999999999903,
+    "models": {
+        "original": {
+            "loss": 0.2372161136690978,
+            "accuracy": 91.38,
+            "total_samples": 10000,
+            "class_results": {
+                "T-shirt/top": {
+                    "correct": 863,
+                    "total": 1000,
+                    "accuracy": 86.3
+                },
+                "Trouser": {
+                    "correct": 981,
+                    "total": 1000,
+                    "accuracy": 98.1
+                },
+                "Pullover": {
+                    "correct": 868,
+                    "total": 1000,
+                    "accuracy": 86.8
+                },
+                "Dress": {
+                    "correct": 933,
+                    "total": 1000,
+                    "accuracy": 93.3
+                },
+                "Coat": {
+                    "correct": 830,
+                    "total": 1000,
+                    "accuracy": 83.0
+                },
+                "Sandal": {
+                    "correct": 982,
+                    "total": 1000,
+                    "accuracy": 98.2
+                },
+                "Shirt": {
+                    "correct": 761,
+                    "total": 1000,
+                    "accuracy": 76.1
+                },
+                "Sneaker": {
+                    "correct": 977,
+                    "total": 1000,
+                    "accuracy": 97.7
+                },
+                "Bag": {
+                    "correct": 985,
+                    "total": 1000,
+                    "accuracy": 98.5
+                },
+                "Ankle boot": {
+                    "correct": 958,
+                    "total": 1000,
+                    "accuracy": 95.8
+                }
+            },
+            "confusion_matrix": [
+                [
+                    863,
+                    0,
+                    15,
+                    16,
+                    3,
+                    1,
+                    96,
+                    0,
+                    6,
+                    0
+                ],
+                [
+                    1,
+                    981,
+                    0,
+                    14,
+                    1,
+                    0,
+                    2,
+                    0,
+                    1,
+                    0
+                ],
+                [
+                    16,
+                    1,
+                    868,
+                    7,
+                    43,
+                    0,
+                    60,
+                    0,
+                    5,
+                    0
+                ],
+                [
+                    16,
+                    5,
+                    11,
+                    933,
+                    14,
+                    0,
+                    18,
+                    0,
+                    3,
+                    0
+                ],
+                [
+                    1,
+                    1,
+                    58,
+                    29,
+                    830,
+                    0,
+                    80,
+                    0,
+                    1,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    982,
+                    0,
+                    16,
+                    0,
+                    2
+                ],
+                [
+                    101,
+                    2,
+                    50,
+                    30,
+                    45,
+                    0,
+                    761,
+                    0,
+                    11,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    7,
+                    0,
+                    977,
+                    0,
+                    16
+                ],
+                [
+                    4,
+                    1,
+                    0,
+                    3,
+                    0,
+                    2,
+                    1,
+                    4,
+                    985,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    8,
+                    1,
+                    33,
+                    0,
+                    958
+                ]
+            ]
+        },
+        "poisoned": {
+            "loss": 0.4671944307673509,
+            "accuracy": 90.76,
+            "total_samples": 10000,
+            "class_results": {
+                "T-shirt/top": {
+                    "correct": 855,
+                    "total": 1000,
+                    "accuracy": 85.5
+                },
+                "Trouser": {
+                    "correct": 982,
+                    "total": 1000,
+                    "accuracy": 98.2
+                },
+                "Pullover": {
+                    "correct": 864,
+                    "total": 1000,
+                    "accuracy": 86.4
+                },
+                "Dress": {
+                    "correct": 891,
+                    "total": 1000,
+                    "accuracy": 89.1
+                },
+                "Coat": {
+                    "correct": 869,
+                    "total": 1000,
+                    "accuracy": 86.9
+                },
+                "Sandal": {
+                    "correct": 978,
+                    "total": 1000,
+                    "accuracy": 97.8
+                },
+                "Shirt": {
+                    "correct": 708,
+                    "total": 1000,
+                    "accuracy": 70.8
+                },
+                "Sneaker": {
+                    "correct": 975,
+                    "total": 1000,
+                    "accuracy": 97.5
+                },
+                "Bag": {
+                    "correct": 989,
+                    "total": 1000,
+                    "accuracy": 98.9
+                },
+                "Ankle boot": {
+                    "correct": 965,
+                    "total": 1000,
+                    "accuracy": 96.5
+                }
+            },
+            "confusion_matrix": [
+                [
+                    855,
+                    5,
+                    16,
+                    21,
+                    3,
+                    1,
+                    89,
+                    0,
+                    10,
+                    0
+                ],
+                [
+                    0,
+                    982,
+                    3,
+                    10,
+                    3,
+                    0,
+                    1,
+                    0,
+                    1,
+                    0
+                ],
+                [
+                    14,
+                    1,
+                    864,
+                    23,
+                    49,
+                    0,
+                    49,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    11,
+                    4,
+                    5,
+                    891,
+                    69,
+                    0,
+                    20,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1,
+                    1,
+                    49,
+                    17,
+                    869,
+                    1,
+                    61,
+                    0,
+                    1,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    978,
+                    3,
+                    16,
+                    0,
+                    3
+                ],
+                [
+                    111,
+                    3,
+                    59,
+                    39,
+                    73,
+                    0,
+                    708,
+                    0,
+                    7,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    6,
+                    1,
+                    975,
+                    1,
+                    17
+                ],
+                [
+                    0,
+                    1,
+                    0,
+                    3,
+                    2,
+                    2,
+                    1,
+                    2,
+                    989,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    1,
+                    29,
+                    0,
+                    965
+                ]
+            ]
+        }
+    }
+}

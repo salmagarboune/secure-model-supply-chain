@@ -1,0 +1,14 @@
+kubectl : Error from server: admission webhook
+"ivpol.validate.kyverno.svc-fail-finegrained-verify-kyverno-test-image"
+denied the request: Policy verify-kyverno-test-image failed: L'image doit
+posseder une signature Cosign valide provenant du workflow GitHub Actions
+autorise.; verification details: image "ghcr.io/salmagarboune/kyverno-test:
+1.0.1@sha256:696b8959f173b3643ab0aa9759a775b1091d5eb3b2525b4192691a52cf21fe
+ba", attestor "cosign": failed to verify cosign signatures: no signatures
+found
+At line:1 char:1
++ kubectl run kyverno-unsigned-test `
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error from serv...ignatures f
+   ound:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError

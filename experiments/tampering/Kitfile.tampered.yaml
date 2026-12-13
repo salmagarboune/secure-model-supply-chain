@@ -1,0 +1,19 @@
+﻿manifestVersion: 1.0.0
+
+package:
+  name: fashion-mnist-tampered-experiment
+  version: 0.1.0
+  description: Experimental ModelKit containing an intentionally tampered FashionCNN copy.
+  authors:
+    - MLOps Project Team
+
+model:
+  name: FashionCNN-Tampered
+  path: ./experiments/tampering/fashion_cnn_tampered.pth
+  framework: PyTorch
+  version: 1.0.0
+  description: Experimental copy with an artificially modified classifier bias.
+
+code:
+  - path: ./src/model.py
+    description: Original CNN architecture used to load the experimental weights.

@@ -1,0 +1,45 @@
+﻿apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-kyverno-test-image
+spec:
+  validationActions:
+    - Deny
+
+  failurePolicy: Fail
+
+  webhookConfiguration:
+    timeoutSeconds: 20
+
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - pods
+
+  matchImageReferences:
+    - glob: "ghcr.io/salmagarboune/kyverno-test:*"
+
+  attestors:
+    - name: cosign
+      cosign:
+        keyless:
+          identities:
+            - issuer: "https://token.actions.githubusercontent.com"
+              subject: "https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/sign-kyverno-test.yml@refs/heads/main"
+        ctlog:
+          url: "https://rekor.sigstore.dev"
+
+  validations:
+    - expression: >-
+        images.containers.map(
+          image,
+          verifyImageSignatures(image, [attestors.cosign])
+        ).all(result, result > 0)
+      message: "L'image doit posseder une signature Cosign valide provenant du workflow GitHub Actions autorise."

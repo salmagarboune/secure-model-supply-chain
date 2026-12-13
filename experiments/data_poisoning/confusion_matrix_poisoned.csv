@@ -1,0 +1,11 @@
+Actual / Predicted,T-shirt/top,Trouser,Pullover,Dress,Coat,Sandal,Shirt,Sneaker,Bag,Ankle boot
+T-shirt/top,855,5,16,21,3,1,89,0,10,0
+Trouser,0,982,3,10,3,0,1,0,1,0
+Pullover,14,1,864,23,49,0,49,0,0,0
+Dress,11,4,5,891,69,0,20,0,0,0
+Coat,1,1,49,17,869,1,61,0,1,0
+Sandal,0,0,0,0,0,978,3,16,0,3
+Shirt,111,3,59,39,73,0,708,0,7,0
+Sneaker,0,0,0,0,0,6,1,975,1,17
+Bag,0,1,0,3,2,2,1,2,989,0
+Ankle boot,0,0,0,0,0,5,1,29,0,965
