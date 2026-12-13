@@ -179,7 +179,7 @@ jobs:
             --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
             "${IMAGE}@${DIGEST}"
-       
+
       - name: Download validated security evidence
         uses: actions/download-artifact@v4
         with:
