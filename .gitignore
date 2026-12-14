@@ -15,3 +15,9 @@ requirements.utf16.bak
 
 # Paquets temporaires téléchargés pour les tests
 reports/wheels_test/
+# Temporary security scanning inputs
+reports/modelscan-input/
+reports/sbom-input/
+
+# Python test cache
+.pytest_cache/

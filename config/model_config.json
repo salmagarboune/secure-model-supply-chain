@@ -6,8 +6,8 @@
         "input_shape": [1, 28, 28],
         "num_classes": 10,
         "parameters": 421642,
-        "weights_file": "artifacts/fashion_cnn.pth",
-        "serialization": "PyTorch state_dict"
+        "weights_file": "artifacts/fashion_cnn.safetensors",
+        "serialization": "Safetensors (PyTorch state_dict)"
     },
     "architecture": {
         "layers": [
@@ -97,7 +97,7 @@
     "evaluation": {
         "validation_accuracy_percent": 91.42,
         "test_accuracy_percent": 91.38,
-        "test_loss": 0.2372,
+        "test_loss": 0.2370,
         "test_samples": 10000
     }
 }

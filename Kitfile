@@ -2,7 +2,7 @@ manifestVersion: 1.0.0
 
 package:
   name: fashion-mnist-secure-modelkit
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Fashion-MNIST CNN model packaged with its source code,
     dataset, configuration, evaluation reports, dependencies,
@@ -12,10 +12,10 @@ package:
 
 model:
   name: FashionCNN
-  path: ./artifacts/fashion_cnn.pth
+  path: ./artifacts/fashion_cnn.safetensors
   framework: PyTorch
-  version: 1.0.0
-  description: CNN trained on Fashion-MNIST with 91.38% test accuracy.
+  version: 1.1.0
+  description: CNN trained on Fashion-MNIST with safely serialized tensor weights.
 
 code:
   - path: ./src/model.py
@@ -46,23 +46,32 @@ datasets:
     path: ./data/raw/FashionMNIST/raw/t10k-labels-idx1-ubyte
 
 docs:
+  - path: ./reports/sbom-input/requirements.txt
+    description: Resolved CI Python dependencies.
+
+  - path: ./reports/release-v1.2.0/modelscan-legacy.json
+    description: ModelScan inspection of the legacy checkpoint.
+
+  - path: ./reports/release-v1.2.0/sbom-ci.cdx.json
+    description: CycloneDX SBOM of resolved CI dependencies.
+
+  - path: ./reports/release-v1.2.0/trivy-ci.json
+    description: CI dependency vulnerability scan.
+
+  - path: ./reports/security_tests/model_validation.json
+    description: Production Safetensors validation results.
+
+  - path: ./security/release_policy.json
+    description: Model release security policy.
+  
   - path: ./config/model_config.json
-    description: Model architecture and training configuration.
+    description: Model architecture and preprocessing configuration.
+
   - path: ./provenance/dataset_manifest.json
-    description: Dataset metadata and SHA-256 checksums.
-  - path: ./reports/final_evaluation.json
-    description: Final test evaluation metrics.
-  - path: ./reports/training_history.json
-    description: Training and validation history.
-  - path: ./reports/class_distribution.png
-    description: Dataset class distribution visualization.
-  - path: ./reports/fashion_mnist_samples.png
-    description: Fashion-MNIST sample images.
-  - path: ./requirements.txt
-    description: Python dependencies with security remediations.
-  - path: ./reports/modelscan_report.json
-    description: ModelScan security scan report.
-  - path: ./reports/sbom-trivy.cdx.json
-    description: CycloneDX software bill of materials.
-  - path: ./reports/trivy_report.json
-    description: Trivy vulnerability scan report.
+    description: Dataset integrity metadata and SHA-256 checksums.
+
+  - path: ./reports/serialization/safetensors_evaluation.json
+    description: Production model evaluation on 10000 test images.
+
+  - path: ./provenance/slsa-predicate.json
+    description: Packaging provenance predicate.

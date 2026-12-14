@@ -1,0 +1,30 @@
+﻿{
+    "policy_version": "1.0.0",
+    "model": {
+        "allowed_format": "safetensors",
+        "minimum_test_accuracy": 90.0,
+        "expected_test_samples": 10000,
+        "expected_tensor_count": 8,
+        "expected_parameter_count": 421642,
+        "maximum_file_size_bytes": 10000000,
+        "require_finite_weights": true,
+        "require_sha256_match": true
+    },
+    "modelscan": {
+        "scan_legacy_checkpoint": true,
+        "fail_on_scan_errors": true,
+        "fail_on_detected_issues": true
+    },
+    "vulnerabilities": {
+        "blocked_severities": [
+            "HIGH",
+            "CRITICAL"
+        ],
+        "require_sbom": true
+    },
+    "release": {
+        "require_signature": true,
+        "require_provenance": true,
+        "require_immutable_digest": true
+    }
+}

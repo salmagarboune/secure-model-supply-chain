@@ -7,7 +7,14 @@ permissions:
   contents: read
 
 jobs:
+  security-validation:
+    uses: ./.github/workflows/security-ci.yml
+    permissions:
+      contents: read
+
   publish-modelkit:
+    needs: security-validation
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -19,6 +26,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download validated security evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: security-evidence
+          path: reports
 
       - name: Install KitOps CLI
         uses: jozu-ai/gh-kit-setup@v1.0.0
@@ -95,26 +108,89 @@ jobs:
           printf '%s' "$GITHUB_TOKEN" |
             kit login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
+      - name: Validate ModelKit release inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          REQUIRED_FILES=(
+            "Kitfile"
+            "artifacts/fashion_cnn.safetensors"
+            "security/release_policy.json"
+            "reports/sbom-input/requirements.txt"
+            "reports/release-v1.2.0/modelscan-legacy.json"
+            "reports/release-v1.2.0/sbom-ci.cdx.json"
+            "reports/release-v1.2.0/trivy-ci.json"
+            "reports/security_tests/model_validation.json"
+            "reports/serialization/safetensors_evaluation.json"
+            "provenance/dataset_manifest.json"
+            "config/model_config.json"
+          )
+
+          for FILE in "${REQUIRED_FILES[@]}"; do
+            if [ ! -s "$FILE" ]; then
+              echo "ERROR: Missing or empty file: $FILE"
+              exit 1
+            fi
+
+            echo "[PASS] $FILE"
+          done
+
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          model = Path(
+              "artifacts/fashion_cnn.safetensors"
+          )
+
+          report = json.loads(
+              Path(
+                  "reports/security_tests/model_validation.json"
+              ).read_text()
+          )
+
+          actual_hash = hashlib.sha256(
+              model.read_bytes()
+          ).hexdigest()
+
+          if report.get("passed") is not True:
+              raise SystemExit("Model validation failed")
+
+          if report.get("model_sha256") != actual_hash:
+              raise SystemExit("Validated model hash mismatch")
+
+          print("Validated model SHA-256:", actual_hash)
+          print("RELEASE INPUT VALIDATION PASSED")
+          PY
+
+      - name: Generate SLSA provenance predicate
+        run: |
+          python3 provenance/generate_slsa_predicate.py \
+            --modelkit-tag 1.2.0 \
+            --output provenance/slsa-predicate.json
+
       - name: Package and publish ModelKit
         shell: bash
         run: |
           set -euo pipefail
 
           kit pack . \
-            -t ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0 \
+            -t ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.2.0 \
             --push
 
       - name: Verify published ModelKit
         run: |
           kit inspect --remote \
-            ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0
+            ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.2.0
 
       - name: Capture published ModelKit digest
         id: modelkit
         shell: bash
         run: |
           set -euo pipefail
-          IMAGE="ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.1.0"
+          IMAGE="ghcr.io/salmagarboune/fashion-mnist-secure-modelkit:1.2.0"
           kit inspect --remote "$IMAGE" | tee modelkit-inspect.json
           DIGEST="$(python3 -c 'import json; print(json.load(open("modelkit-inspect.json", encoding="utf-8"))["digest"])')"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
@@ -147,11 +223,7 @@ jobs:
             --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com"
 
-      - name: Generate SLSA provenance predicate
-        run: |
-          python3 provenance/generate_slsa_predicate.py \
-            --output provenance/slsa-predicate.json
-
+      
       - name: Attest ModelKit provenance with Cosign
         env:
           IMAGE: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit
@@ -172,3 +244,75 @@ jobs:
             --certificate-identity="https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main" \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
             "${IMAGE}@${DIGEST}"
+
+      - name: Generate trusted release metadata
+        env:
+          MODELKIT_DIGEST: ${{ steps.modelkit.outputs.digest }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          digest = os.environ["MODELKIT_DIGEST"]
+
+          if not re.fullmatch(
+              r"sha256:[a-f0-9]{64}", digest
+          ):
+              raise SystemExit("Invalid ModelKit digest")
+
+          config = {
+              "image": (
+                  "ghcr.io/salmagarboune/"
+                  "fashion-mnist-secure-modelkit"
+              ),
+              "version": "1.2.0",
+              "digest": digest,
+              "expected_commit": os.environ["GITHUB_SHA"],
+              "expected_identity": (
+                  "https://github.com/salmagarboune/"
+                  "secure-model-supply-chain/"
+                  ".github/workflows/publish-modelkit.yml"
+                  "@refs/heads/main"
+              ),
+              "expected_issuer": (
+                  "https://token.actions.githubusercontent.com"
+              ),
+              "expected_repository": (
+                  "salmagarboune/secure-model-supply-chain"
+              ),
+              "expected_workflow": (
+                  "salmagarboune/secure-model-supply-chain/"
+                  ".github/workflows/publish-modelkit.yml"
+                  "@refs/heads/main"
+              ),
+              "expected_predicate": (
+                  "https://slsa.dev/provenance/v1"
+              ),
+              "expected_kitops_version": "1.17.0",
+              "expected_model_sha256": hashlib.sha256(
+                  Path(
+                      "artifacts/fashion_cnn.safetensors"
+                  ).read_bytes()
+              ).hexdigest()
+          }
+
+          Path("release-config.json").write_text(
+              json.dumps(config, indent=2),
+              encoding="utf-8"
+          )
+
+          print(json.dumps(config, indent=2))
+          PY
+
+      - name: Upload signed release metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: modelkit-release-v1.2.0
+          path: |
+            release-config.json
+            modelkit-inspect.json
+            provenance/slsa-predicate.json
+          if-no-files-found: error

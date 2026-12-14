@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import json
-
+from safetensors.torch import save_file
 from model import FashionCNN
 from data_loader import get_data_loaders
 
@@ -129,8 +129,25 @@ def main():
         if validation_accuracy > best_validation_accuracy:
             best_validation_accuracy = validation_accuracy
 
-            model_path = ARTIFACT_DIR / "fashion_cnn.pth"
-            torch.save(model.state_dict(), model_path)
+            model_path = ARTIFACT_DIR / "fashion_cnn.safetensors"
+
+            weights = {
+                name: tensor.detach().cpu().contiguous()
+                for name, tensor in model.state_dict().items()
+            }
+
+            save_file(
+                weights,
+                str(model_path),
+                metadata={
+                    "framework": "PyTorch",
+                    "architecture": "FashionCNN",
+                    "dataset": "Fashion-MNIST",
+                    "epoch": str(epoch + 1),
+                    "validation_accuracy": str(validation_accuracy),
+                    "seed": "42"
+                }
+            )
 
             print("Meilleur modèle sauvegardé.")
 
@@ -141,7 +158,7 @@ def main():
 
     print("\nEntraînement terminé.")
     print(f"Meilleure accuracy de validation : {best_validation_accuracy:.2f}%")
-    print(f"Modèle sauvegardé : {ARTIFACT_DIR / 'fashion_cnn.pth'}")
+    print(f"Modèle sauvegardé : {ARTIFACT_DIR / 'fashion_cnn.safetensors'}")
     print(f"Historique sauvegardé : {history_path}")
 
 
