@@ -54,3 +54,4 @@ reports/sbom-input/
 /cosign-linux-amd64
 /deployment/verified-model/
 /reports/runtime/*.tar
+/deployment/final/generated/

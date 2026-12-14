@@ -1,4 +1,4 @@
-
+import hashlib
 import os
 import math
 from pathlib import Path
@@ -53,7 +53,25 @@ async def lifespan(app: FastAPI):
 
     if MODEL_PATH.stat().st_size > 10_000_000:
         raise RuntimeError("Model artifact too large")
+    expected_hash = os.getenv(
+        "EXPECTED_MODEL_SHA256"
+    )
 
+    if not expected_hash:
+        raise RuntimeError(
+            "Expected model SHA-256 is missing"
+        )
+
+    actual_hash = hashlib.sha256(
+        MODEL_PATH.read_bytes()
+    ).hexdigest()
+
+    if actual_hash != expected_hash:
+        raise RuntimeError(
+            "Model SHA-256 verification failed"
+        )
+
+    print("[PASS] Runtime model integrity")
     weights = load_file(
         str(MODEL_PATH),
         device="cpu"

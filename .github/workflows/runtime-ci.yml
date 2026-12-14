@@ -10,6 +10,9 @@ on:
       - "deployment/**"
       - "src/model.py"
       - ".dockerignore"
+      - "security/validate_runtime.py"
+      - "security/runtime-vulnerability-exceptions.json"
+      - "security/modelkit_verifier/release-config.json"
       - ".github/workflows/runtime-ci.yml"
 
   pull_request:
@@ -68,6 +71,7 @@ jobs:
             --cpus 1 \
             -p 127.0.0.1:8080:8080 \
             -v "$PWD/artifacts:/models:ro" \
+            -e EXPECTED_MODEL_SHA256="$(python3 -c 'import json; print(json.load(open("security/modelkit_verifier/release-config.json"))["expected_model_sha256"])')" \
             "$IMAGE"
 
       - name: Wait for model readiness
@@ -184,101 +188,7 @@ jobs:
 
       
       - name: Enforce runtime vulnerability policy
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          report = json.loads(
-              Path(
-                  "reports/runtime/runtime-trivy.json"
-              ).read_text()
-          )
-
-          policy = json.loads(
-              Path(
-                  "security/release_policy.json"
-              ).read_text(encoding="utf-8-sig")
-          )
-
-          results = report.get("Results", [])
-
-          classes = {
-              r.get("Class") for r in results
-          }
-
-          if not {"os-pkgs", "lang-pkgs"} <= classes:
-              raise SystemExit("Incomplete scan coverage")
-
-          findings = [
-              v
-              for r in results
-              for v in r.get("Vulnerabilities", []) or []
-          ]
-
-          blocked = set(
-              policy["vulnerabilities"]["blocked_severities"]
-          )
-
-          violations = [
-              v for v in findings
-              if v.get("Severity") in blocked
-          ]
-
-          critical = [
-              v for v in findings
-              if v.get("Severity") == "CRITICAL"
-          ]
-
-          fixable_high = [
-              v for v in findings
-              if v.get("Severity") == "HIGH"
-              and v.get("FixedVersion")
-          ]
-
-          unfixed_high = [
-              v for v in findings
-              if v.get("Severity") == "HIGH"
-              and not v.get("FixedVersion")
-          ]
-
-          summary = {
-              "total_findings": len(findings),
-              "critical": len(critical),
-              "fixable_high": len(fixable_high),
-              "unfixed_high": len(unfixed_high),
-              "prohibited_findings": len(violations),
-              "passed": not violations
-          }
-
-          print(json.dumps(summary, indent=2))
-
-          for title, items in [
-              ("CRITICAL", critical),
-              ("FIXABLE HIGH", fixable_high),
-              ("UNFIXED HIGH", unfixed_high)
-          ]:
-              print(f"\n===== {title} =====")
-
-              for v in items:
-                  print(
-                      v.get("VulnerabilityID"),
-                      v.get("PkgName"),
-                      v.get("InstalledVersion"),
-                      v.get("FixedVersion")
-                  )
-
-          Path(
-              "reports/runtime/vulnerability-summary.json"
-          ).write_text(
-              json.dumps(summary, indent=2)
-          )
-
-          if violations:
-              raise SystemExit("RUNTIME RELEASE DENIED")
-
-          print("RUNTIME SECURITY GATE PASSED")
-          PY
+        run: python3 security/validate_runtime.py
 
       - name: Upload runtime security evidence
         if: always()
