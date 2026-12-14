@@ -1,4 +1,3 @@
-
 name: Model Supply Chain Security CI
 
 on:
@@ -7,13 +6,14 @@ on:
       - feature/security-hardening
       - feature/modelkit-release
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
+
   workflow_call:
-  permissions:
-    contents: read
 
 permissions:
   contents: read
