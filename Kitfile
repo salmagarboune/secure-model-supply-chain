@@ -63,3 +63,15 @@ docs:
 
   - path: ./security/release_policy.json
     description: Model release security policy.
+  
+  - path: ./config/model_config.json
+    description: Model architecture and preprocessing configuration.
+
+  - path: ./provenance/dataset_manifest.json
+    description: Dataset integrity metadata and SHA-256 checksums.
+
+  - path: ./reports/serialization/safetensors_evaluation.json
+    description: Production model evaluation on 10000 test images.
+
+  - path: ./provenance/slsa-predicate.json
+    description: Packaging provenance predicate.
