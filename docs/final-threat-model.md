@@ -23,7 +23,9 @@ CPU-only Fashion-MNIST CNN, training outputs, source code, GitHub Actions, GHCR,
 - ModelKit v1.2.0 verified digest: sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1.
 - Verified weights SHA-256: ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182.
 - Earlier runtime scan (not final serving image): 196 findings, 0 CRITICAL, 0 fixable HIGH, 47 unfixed HIGH. Record actual final image results separately.
-- The final integration evidence is pending until CI, real admission and KServe tests succeed. Insert measured results only.
+- Kyverno admitted the genuine signed ModelKit and refused an incorrect expected signing identity (server-side dry runs). The policy denied the request because the certificate SAN did not match. See reports/deployment/kyverno-modelkit-positive.txt and kyverno-unauthorized-signer.txt.
+- Salma's 20% label-flip experiment: 91.38% clean versus 90.76% poisoned test accuracy (−0.62 percentage points), loss 0.237216 versus 0.467194. Compare class-level metrics in experiments/data_poisoning.
+- The controlled real unsigned-artifact test and the full KServe deployment are pending CI and runtime approval. Insert measured results only. See [final checklist](final-demo-and-status.md) and [runtime risk review](runtime-risk-review.md).
 
 ## Report structure
 

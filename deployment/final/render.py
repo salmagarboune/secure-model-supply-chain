@@ -98,15 +98,15 @@ def build(cfg, serving_ref):
              "has(object.spec.initContainers) && object.spec.initContainers.size() == 1 && "
              "object.spec.initContainers[0].name == 'modelkit-init' && "
              "(!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.size() == 0)")
-    binding = ("object.spec.containers[0].image.startsWith('" + SERVING_REPO + "@sha256:') && "
+    binding = ("object.spec.containers[0].image == '" + serving_ref + "' && "
                "object.spec.initContainers[0].image == object.spec.containers[0].image && "
                "object.spec.initContainers[0].command == ['python', '/app/modelkit-init/fetch_verified_model.py'] && "
                "(!has(object.spec.initContainers[0].args) || object.spec.initContainers[0].args.size() == 0) && "
                "(!has(object.spec.containers[0].command) || object.spec.containers[0].command.size() == 0) && "
                "(!has(object.spec.containers[0].args) || object.spec.containers[0].args.size() == 0) && "
                "object.spec.initContainers[0].env.filter(e, e.name == 'MODELKIT_REF').size() == 1 && "
-               "object.spec.initContainers[0].env.filter(e, e.name == 'MODELKIT_REF').all(e, has(e.value) && e.value.matches('^" +
-               model_repo.replace(".", "[.]") + "@sha256:[a-f0-9]{64}$')) && "
+               "object.spec.initContainers[0].env.filter(e, e.name == 'MODELKIT_REF').all(e, has(e.value) && e.value == '" +
+               model_ref + "') && "
                "object.spec.initContainers[0].env.filter(e, e.name == 'EXPECTED_MODEL_SHA256').size() == 1 && "
                "object.spec.initContainers[0].env.filter(e, e.name == 'EXPECTED_MODEL_SHA256').all(e, has(e.value) && e.value == '" + h + "') && "
                "object.spec.containers[0].env.filter(e, e.name == 'EXPECTED_MODEL_SHA256').size() == 1 && "
@@ -126,14 +126,15 @@ def build(cfg, serving_ref):
         "(!has(object.spec.hostPID) || !object.spec.hostPID) && "
         "(!has(object.spec.hostIPC) || !object.spec.hostIPC) && "
         "has(object.spec.automountServiceAccountToken) && !object.spec.automountServiceAccountToken && "
+        "has(object.spec.securityContext) && object.spec.securityContext.fsGroup == 10001 && object.spec.securityContext.seccompProfile.type == 'RuntimeDefault' && "
         "object.spec.containers.all(c, c.securityContext.runAsNonRoot && "
-        "c.securityContext.runAsUser == 10001 && !c.securityContext.allowPrivilegeEscalation && "
+        "c.securityContext.runAsUser == 10001 && c.securityContext.runAsGroup == 10001 && !c.securityContext.allowPrivilegeEscalation && "
         "c.securityContext.readOnlyRootFilesystem && (!has(c.securityContext.privileged) || !c.securityContext.privileged) && "
-        "c.securityContext.capabilities.drop.exists(x, x == 'ALL')) && "
+        "c.securityContext.capabilities.drop.exists(x, x == 'ALL') && (!has(c.securityContext.capabilities.add) || c.securityContext.capabilities.add.size() == 0)) && "
         "object.spec.initContainers.all(c, c.securityContext.runAsNonRoot && "
-        "c.securityContext.runAsUser == 10001 && !c.securityContext.allowPrivilegeEscalation && "
+        "c.securityContext.runAsUser == 10001 && c.securityContext.runAsGroup == 10001 && !c.securityContext.allowPrivilegeEscalation && "
         "c.securityContext.readOnlyRootFilesystem && (!has(c.securityContext.privileged) || !c.securityContext.privileged) && "
-        "c.securityContext.capabilities.drop.exists(x, x == 'ALL')) && "
+        "c.securityContext.capabilities.drop.exists(x, x == 'ALL') && (!has(c.securityContext.capabilities.add) || c.securityContext.capabilities.add.size() == 0)) && "
         "object.spec.containers[0].env.all(e, e.name == 'EXPECTED_MODEL_SHA256') && "
         "object.spec.initContainers[0].env.all(e, "
         "e.name in ['MODELKIT_REF','EXPECTED_MODEL_SHA256'] || "
@@ -154,6 +155,7 @@ def build(cfg, serving_ref):
         {"expression": shape + " && " + binding, "message": "Invalid serving image, model reference, command or expected model hash"},
         {"expression": shape + " && " + mounts, "message": "Invalid shared model storage"},
         {"expression": shape + " && " + hardening, "message": "Unsafe pod settings"}])
+    guard["spec"]["matchConstraints"]["resourceRules"][0]["resources"].append("pods/ephemeralcontainers")
     serving = image_policy("verify-serving-signatures",
         "object.spec.containers.map(c, c.image) + (has(object.spec.initContainers) ? object.spec.initContainers.map(c, c.image) : [])",
         "serving", SERVING_REPO, IDENTITY)

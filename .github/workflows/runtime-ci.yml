@@ -11,6 +11,8 @@ on:
       - "src/model.py"
       - ".dockerignore"
       - "security/validate_runtime.py"
+      - "security/runtime_exposure.py"
+      - "tests/test_runtime_security.py"
       - "security/runtime-vulnerability-exceptions.json"
       - "security/modelkit_verifier/release-config.json"
       - ".github/workflows/runtime-ci.yml"
@@ -186,9 +188,17 @@ jobs:
             --format json \
             --output /output/runtime-trivy.json
 
-      
+
+      - name: Collect controlled runtime exposure evidence
+        run: |
+          docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges:true \
+            --user 10001:10001 --memory 256m --cpus 1 \
+            -v "$PWD/security/runtime_exposure.py:/review.py:ro" --entrypoint python "$IMAGE" /review.py \
+            > reports/runtime/exposure.json
+      - name: Unit test runtime policy
+        run: python3 -m unittest discover -s tests -p test_runtime_security.py
       - name: Enforce runtime vulnerability policy
-        run: python3 security/validate_runtime.py
+        run: python3 security/validate_runtime.py --scope base-runtime --inspect reports/runtime/image-inspect.json
 
       - name: Upload runtime security evidence
         if: always()

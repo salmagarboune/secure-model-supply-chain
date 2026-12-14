@@ -16,7 +16,7 @@ if os.environ.get("MODELKIT_REF") != ref:
 if os.environ.get("EXPECTED_MODEL_SHA256") != expected:
     raise SystemExit("MODEL USE DENIED: unexpected model SHA-256")
 subprocess.run([sys.executable, str(APP / "verify_modelkit.py"), "--pull"],
-               cwd=APP, check=True, timeout=180)
+               cwd=APP, check=True, timeout=600)
 dest = Path("/models/fashion_cnn.safetensors")
 with tempfile.TemporaryDirectory() as temp:
     subprocess.run(["kit", "unpack", ref, "--model", "--dir", temp],
