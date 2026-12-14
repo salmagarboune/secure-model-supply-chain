@@ -21,3 +21,6 @@ reports/sbom-input/
 
 # Python test cache
 .pytest_cache/
+
+# Generated Docker image archives
+reports/runtime/*.tar

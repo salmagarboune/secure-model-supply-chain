@@ -1,0 +1,247 @@
+
+name: Inference Runtime Security CI
+
+on:
+  push:
+    branches:
+      - feature/security-hardening
+      - main
+    paths:
+      - "deployment/**"
+      - "src/model.py"
+      - ".dockerignore"
+      - ".github/workflows/runtime-ci.yml"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      IMAGE: fashion-inference:1.2.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare evidence directory
+        run: mkdir -p reports/runtime
+
+      - name: Build inference runtime
+        run: |
+          docker build \
+            -t "$IMAGE" \
+            -f deployment/Dockerfile .
+
+      - name: Record image information
+        run: |
+          docker image inspect "$IMAGE" \
+            > reports/runtime/image-inspect.json
+
+      - name: Verify runtime dependencies
+        run: |
+          docker run --rm \
+            --entrypoint python \
+            "$IMAGE" -m pip check
+
+      - name: Record installed Python packages
+        run: |
+          docker run --rm \
+            --entrypoint python \
+            "$IMAGE" -m pip freeze \
+            > reports/runtime/runtime-requirements.txt
+
+      - name: Start inference container
+        run: |
+          docker run -d \
+            --name inference-test \
+            --memory 1g \
+            --cpus 1 \
+            -p 127.0.0.1:8080:8080 \
+            -v "$PWD/artifacts:/models:ro" \
+            "$IMAGE"
+
+      - name: Wait for model readiness
+        run: |
+          for i in $(seq 1 30); do
+            if curl --fail --silent \
+              http://localhost:8080/v2/health/ready; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs inference-test
+          exit 1
+
+      - name: Test inference endpoint
+        run: |
+          python3 - <<'PY'
+          import json
+          import math
+          from urllib.request import Request, urlopen
+
+          payload = {
+              "inputs": [{
+                  "name": "image",
+                  "shape": [1, 1, 28, 28],
+                  "datatype": "FP32",
+                  "data": [0.0] * 784
+              }]
+          }
+
+          request = Request(
+              "http://localhost:8080/v2/models/fashion-cnn/infer",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json"}
+          )
+
+          with urlopen(request, timeout=30) as response:
+              result = json.load(response)
+
+          output = result["outputs"][0]
+          values = output["data"]
+
+          assert output["shape"] == [1, 10]
+          assert len(values) == 10
+          assert all(math.isfinite(v) for v in values)
+          assert all(0 <= v <= 1 for v in values)
+          assert abs(sum(values) - 1) < 1e-5
+
+          with open(
+              "reports/runtime/inference-test.json", "w"
+          ) as f:
+              json.dump(result, f, indent=2)
+
+          print("Runtime inference test PASSED")
+          PY
+
+      - name: Collect inference logs
+        if: always()
+        run: |
+          docker logs inference-test \
+            > reports/runtime/inference.log 2>&1 || true
+
+      - name: Stop inference container
+        if: always()
+        run: docker rm -f inference-test || true
+
+      - name: Export runtime image
+        run: |
+          docker save \
+            -o "$RUNNER_TEMP/runtime.tar" \
+            "$IMAGE"
+
+      - name: Generate runtime SBOM
+        run: |
+          docker run --rm \
+            -v "$RUNNER_TEMP:/input:ro" \
+            -v "$PWD/reports/runtime:/output" \
+            anchore/syft:v1.57.2 \
+            scan docker-archive:/input/runtime.tar \
+            -o cyclonedx-json=/output/runtime-sbom.cdx.json
+
+      - name: Validate runtime SBOM
+        run: |
+          python3 - <<'PY'
+          import json
+
+          with open(
+              "reports/runtime/runtime-sbom.cdx.json"
+          ) as f:
+              sbom = json.load(f)
+
+          assert sbom["bomFormat"] == "CycloneDX"
+
+          components = sbom.get("components", [])
+          names = {c["name"].lower() for c in components}
+
+          assert {"torch", "safetensors", "fastapi"} <= names
+
+          print("Runtime components:", len(components))
+          PY
+
+      - name: Scan actual runtime image
+        run: |
+          docker run --rm \
+            -v "$RUNNER_TEMP:/input:ro" \
+            -v "$PWD/reports/runtime:/output" \
+            aquasec/trivy:0.77.0 \
+            image \
+            --input /input/runtime.tar \
+            --scanners vuln \
+            --format json \
+            --output /output/runtime-trivy.json
+
+      - name: Enforce runtime vulnerability policy
+        run: |
+          python3 - <<'PY'
+          import json
+
+          with open(
+              "reports/runtime/runtime-trivy.json"
+          ) as f:
+              report = json.load(f)
+
+          with open(
+              "security/release_policy.json",
+              encoding="utf-8-sig"
+          ) as f:
+              policy = json.load(f)
+
+          results = report.get("Results", [])
+
+          classes = {r.get("Class") for r in results}
+
+          if not {"os-pkgs", "lang-pkgs"} <= classes:
+              raise SystemExit("Incomplete scan coverage")
+
+          blocked = set(
+              policy["vulnerabilities"]["blocked_severities"]
+          )
+
+          findings = [
+              v
+              for r in results
+              for v in r.get("Vulnerabilities", []) or []
+          ]
+
+          violations = [
+              v for v in findings
+              if v.get("Severity") in blocked
+          ]
+
+          print("Total findings:", len(findings))
+          print("Prohibited findings:", len(violations))
+
+          for v in violations:
+              print(
+                  v.get("VulnerabilityID"),
+                  v.get("PkgName"),
+                  v.get("InstalledVersion"),
+                  v.get("FixedVersion"),
+                  v.get("Severity")
+              )
+
+          if violations:
+              raise SystemExit("RUNTIME RELEASE DENIED")
+
+          print("RUNTIME SECURITY GATE PASSED")
+          PY
+
+      - name: Upload runtime security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-security-evidence
+          path: reports/runtime/
+          retention-days: 30
