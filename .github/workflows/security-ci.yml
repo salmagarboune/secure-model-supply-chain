@@ -5,7 +5,13 @@ on:
   push:
     branches:
       - feature/security-hardening
+      - feature/modelkit-release
       - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+  workflow_call:
   pull_request:
     branches:
       - main
