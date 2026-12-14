@@ -182,32 +182,33 @@ jobs:
             --format json \
             --output /output/runtime-trivy.json
 
+      
       - name: Enforce runtime vulnerability policy
         run: |
           python3 - <<'PY'
           import json
+          from pathlib import Path
 
-          with open(
-              "reports/runtime/runtime-trivy.json"
-          ) as f:
-              report = json.load(f)
+          report = json.loads(
+              Path(
+                  "reports/runtime/runtime-trivy.json"
+              ).read_text()
+          )
 
-          with open(
-              "security/release_policy.json",
-              encoding="utf-8-sig"
-          ) as f:
-              policy = json.load(f)
+          policy = json.loads(
+              Path(
+                  "security/release_policy.json"
+              ).read_text(encoding="utf-8-sig")
+          )
 
           results = report.get("Results", [])
 
-          classes = {r.get("Class") for r in results}
+          classes = {
+              r.get("Class") for r in results
+          }
 
           if not {"os-pkgs", "lang-pkgs"} <= classes:
               raise SystemExit("Incomplete scan coverage")
-
-          blocked = set(
-              policy["vulnerabilities"]["blocked_severities"]
-          )
 
           findings = [
               v
@@ -215,22 +216,63 @@ jobs:
               for v in r.get("Vulnerabilities", []) or []
           ]
 
+          blocked = set(
+              policy["vulnerabilities"]["blocked_severities"]
+          )
+
           violations = [
               v for v in findings
               if v.get("Severity") in blocked
           ]
 
-          print("Total findings:", len(findings))
-          print("Prohibited findings:", len(violations))
+          critical = [
+              v for v in findings
+              if v.get("Severity") == "CRITICAL"
+          ]
 
-          for v in violations:
-              print(
-                  v.get("VulnerabilityID"),
-                  v.get("PkgName"),
-                  v.get("InstalledVersion"),
-                  v.get("FixedVersion"),
-                  v.get("Severity")
-              )
+          fixable_high = [
+              v for v in findings
+              if v.get("Severity") == "HIGH"
+              and v.get("FixedVersion")
+          ]
+
+          unfixed_high = [
+              v for v in findings
+              if v.get("Severity") == "HIGH"
+              and not v.get("FixedVersion")
+          ]
+
+          summary = {
+              "total_findings": len(findings),
+              "critical": len(critical),
+              "fixable_high": len(fixable_high),
+              "unfixed_high": len(unfixed_high),
+              "prohibited_findings": len(violations),
+              "passed": not violations
+          }
+
+          print(json.dumps(summary, indent=2))
+
+          for title, items in [
+              ("CRITICAL", critical),
+              ("FIXABLE HIGH", fixable_high),
+              ("UNFIXED HIGH", unfixed_high)
+          ]:
+              print(f"\n===== {title} =====")
+
+              for v in items:
+                  print(
+                      v.get("VulnerabilityID"),
+                      v.get("PkgName"),
+                      v.get("InstalledVersion"),
+                      v.get("FixedVersion")
+                  )
+
+          Path(
+              "reports/runtime/vulnerability-summary.json"
+          ).write_text(
+              json.dumps(summary, indent=2)
+          )
 
           if violations:
               raise SystemExit("RUNTIME RELEASE DENIED")
