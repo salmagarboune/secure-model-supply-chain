@@ -1,5 +1,5 @@
 
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -10,27 +10,26 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+# Apply available OS security updates.
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install CPU-only PyTorch.
-RUN pip install --no-cache-dir \
+RUN python -m pip install --no-cache-dir \
     torch==2.15.0+cpu \
     --index-url https://download.pytorch.org/whl/cpu
 
 COPY deployment/requirements-runtime.txt /app/requirements.txt
 
-# Install pinned runtime dependencies.
-RUN pip install --no-cache-dir -r /app/requirements.txt \
-    && pip check
+RUN python -m pip install --no-cache-dir \
+    -r /app/requirements.txt \
+    && python -m pip check
 
-# Apply available operating system security updates.
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && rm -rf /var/lib/apt/lists/*
-
-# Remediate the reported wheel vulnerability if installed.
-RUN if pip show wheel > /dev/null 2>&1; then \
-        pip install --no-cache-dir wheel==0.46.2; \
-    fi \
-    && pip check
+# Remove unnecessary build tools and vendored dependencies.
+RUN python -m pip uninstall -y setuptools wheel \
+    && python -m pip check \
+    && python -c "import torch, safetensors, fastapi, uvicorn"
 
 COPY src/model.py /app/model.py
 COPY deployment/inference_server.py /app/inference_server.py
