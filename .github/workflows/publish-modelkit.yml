@@ -38,11 +38,6 @@ jobs:
         with:
           version: v1.17.0
 
-      - name: Install KitOps CLI
-        uses: jozu-ai/gh-kit-setup@v1.0.0
-        with:
-          version: v1.17.0
-
       - name: Download Fashion-MNIST dataset
         shell: bash
         run: |

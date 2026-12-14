@@ -1,15 +1,18 @@
-
 name: Model Supply Chain Security CI
 
 on:
   push:
     branches:
       - feature/security-hardening
+      - feature/modelkit-release
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
+
   workflow_call:
 
 permissions:
@@ -34,7 +37,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-ci.txt
           python -m pip check
-
+      - name: Test ModelKit verification policy
+        run: |
+          python -m pytest tests/test_modelkit_verifier.py -v
       - name: Prepare report directories
         run: |
           mkdir -p reports/release-v1.2.0

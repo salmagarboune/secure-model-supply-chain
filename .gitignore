@@ -1,4 +1,4 @@
-﻿.venv/
+.venv/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
@@ -7,13 +7,13 @@ __pycache__/
 Thumbs.db
 .venv314/
 
-# Données brutes Fashion-MNIST (référence conservée dans provenance/)
+# Donn?es brutes Fashion-MNIST (r?f?rence conserv?e dans provenance/)
 data/raw/
 
-# Sauvegardes temporaires des dépendances
+# Sauvegardes temporaires des d?pendances
 requirements.utf16.bak
 
-# Paquets temporaires téléchargés pour les tests
+# Paquets temporaires t?l?charg?s pour les tests
 reports/wheels_test/
 # Temporary security scanning inputs
 reports/modelscan-input/
@@ -24,3 +24,33 @@ reports/sbom-input/
 
 # Generated Docker image archives
 reports/runtime/*.tar
+
+# Rules inherited from main
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.venv314/
+
+# Donn?es brutes Fashion-MNIST (r?f?rence conserv?e dans provenance/)
+data/raw/
+
+# Sauvegardes temporaires des d?pendances
+requirements.utf16.bak
+
+# Paquets temporaires t?l?charg?s pour les tests
+reports/wheels_test/
+# Temporary security scanning inputs
+reports/modelscan-input/
+reports/sbom-input/
+
+# Python test cache
+.pytest_cache/
+
+# Local deployment artifacts
+/cosign-linux-amd64
+/deployment/verified-model/
+/reports/runtime/*.tar

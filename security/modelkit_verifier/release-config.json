@@ -1,10 +1,13 @@
 {
     "image": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit",
     "version": "1.2.0",
-    "digest": null,
-    "expected_commit": null,
+    "digest": "sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1",
+    "expected_commit": "180ce96bc0ca6e30d91ca989edd873089cc2f723",
     "expected_identity": "https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main",
     "expected_issuer": "https://token.actions.githubusercontent.com",
     "expected_repository": "salmagarboune/secure-model-supply-chain",
+    "expected_workflow": "salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main",
+    "expected_predicate": "https://slsa.dev/provenance/v1",
+    "expected_kitops_version": "1.17.0",
     "expected_model_sha256": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182"
 }
