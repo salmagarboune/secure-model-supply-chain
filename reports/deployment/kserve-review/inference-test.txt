@@ -1,0 +1,32 @@
+===== INFERENCE API TEST =====
+Expected: Ankle boot
+Predicted: Ankle boot
+Confidence: 99.73%
+{
+  "model_name": "fashion-cnn",
+  "model_version": "1.2.0",
+  "outputs": [
+    {
+      "name": "probabilities",
+      "shape": [
+        1,
+        10
+      ],
+      "datatype": "FP32",
+      "data": [
+        1.2756526302837301e-05,
+        3.88180554367068e-09,
+        3.2600635790913657e-07,
+        1.100957888411358e-06,
+        1.9947600904401952e-08,
+        0.001450905459932983,
+        1.7074758318358363e-07,
+        0.0012327152071520686,
+        2.150507498299703e-06,
+        0.99729984998703
+      ]
+    }
+  ],
+  "id": "fashion-test-001"
+}
+INFERENCE TEST PASSED

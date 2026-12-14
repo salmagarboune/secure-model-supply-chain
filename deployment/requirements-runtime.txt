@@ -1,0 +1,6 @@
+torch==2.15.0+cpu
+safetensors==0.8.0
+fastapi==0.168.0
+uvicorn==0.56.0
+filelock==4.3.0
+setuptools==84.1.0

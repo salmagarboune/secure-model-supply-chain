@@ -1,0 +1,174 @@
+name: Final serving image release
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "deployment/**"
+      - "security/**"
+      - "tests/test_runtime_security.py"
+      - ".github/workflows/release-serving.yml"
+      - "src/model.py"
+      - ".dockerignore"
+permissions:
+  contents: read
+
+jobs:
+  build-scan:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    env:
+      FINAL_IMAGE: fashion-serving:1.2.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v2.6.5
+      - name: Build existing inference runtime
+        run: docker build -t fashion-inference:1.2.0 -f deployment/Dockerfile .
+      - name: Prepare verified tools and release metadata
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/serving-context" reports/runtime
+          ctx="$RUNNER_TEMP/serving-context"
+          cp "$(command -v cosign)" "$ctx/cosign"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/kit.tar.gz" https://github.com/kitops-ml/kitops/releases/download/v1.17.0/kitops-linux-x86_64.tar.gz
+          echo "43e739d5a101db9994a6c539c41aacbdde9d368794c75f0623b5b4eaff12c3e2  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/kit.tar.gz" -C "$ctx" kit
+          cp security/modelkit_verifier/{verify_modelkit.py,release-config.json} "$ctx/"
+          cp deployment/final/{Dockerfile,fetch_verified_model.py} "$ctx/"
+          python3 - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          c = json.loads(Path("security/modelkit_verifier/release-config.json").read_text(encoding="utf-8-sig"))
+          assert c["version"] == "1.2.0"
+          assert c["digest"] == "sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1"
+          assert c["expected_commit"] == "180ce96bc0ca6e30d91ca989edd873089cc2f723"
+          h = hashlib.sha256(Path("artifacts/fashion_cnn.safetensors").read_bytes()).hexdigest()
+          assert h == c["expected_model_sha256"]
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write("EXPECTED_MODEL_SHA256=" + h + "\n")
+          PY
+      - name: Build final serving image
+        run: |
+          docker build -t "$FINAL_IMAGE" "$RUNNER_TEMP/serving-context"
+          docker image inspect "$FINAL_IMAGE" > reports/runtime/final-image-inspect.json
+          docker image inspect "$FINAL_IMAGE" --format '{{.Id}}' > "$RUNNER_TEMP/image-id.txt"
+          docker save -o "$RUNNER_TEMP/serving.tar" "$FINAL_IMAGE"
+      - name: Generate final image SBOM
+        run: |
+          docker run --rm -v "$RUNNER_TEMP:/input:ro" -v "$PWD/reports/runtime:/output" anchore/syft:v1.57.2 scan docker-archive:/input/serving.tar -o cyclonedx-json=/output/final-serving-sbom.cdx.json
+          python3 -c 'import json; x=json.load(open("reports/runtime/final-serving-sbom.cdx.json")); assert x["bomFormat"]=="CycloneDX" and {"torch","safetensors","fastapi"} <= {c["name"].lower() for c in x["components"]}'
+      - name: Scan exact final image with Trivy
+        run: |
+          rm -f reports/runtime/runtime-trivy.json
+          docker run --rm -v "$RUNNER_TEMP:/input:ro" -v "$PWD/reports/runtime:/output" aquasec/trivy:0.77.0 image --input /input/serving.tar --scanners vuln --format json --output /output/runtime-trivy.json
+      - name: Collect controlled final image exposure evidence
+        run: |
+          docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges:true \
+            --user 10001:10001 --memory 256m --cpus 1 \
+            -v "$PWD/security/runtime_exposure.py:/review.py:ro" --entrypoint python "$FINAL_IMAGE" /review.py \
+            > reports/runtime/final-exposure.json
+      - name: Unit test runtime policy
+        run: python3 -m unittest discover -s tests -p test_runtime_security.py
+      - name: Check inference and model hash enforcement
+        run: |
+          set -euo pipefail
+          docker run -d --name final-inference --memory 1g --cpus 1 -p 127.0.0.1:8080:8080 -v "$PWD/artifacts:/models:ro" -e EXPECTED_MODEL_SHA256="$EXPECTED_MODEL_SHA256" "$FINAL_IMAGE"
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/v2/health/ready; then break; fi
+            sleep 2
+          done
+          python3 - <<'PY'
+          import json, math, urllib.request
+          p={"inputs":[{"name":"image","shape":[1,1,28,28],"datatype":"FP32","data":[0.0]*784}]}
+          request=urllib.request.Request("http://localhost:8080/v2/models/fashion-cnn/infer",data=json.dumps(p).encode(),headers={"Content-Type":"application/json"})
+          with urllib.request.urlopen(request,timeout=30) as r:
+              result=json.load(r)
+          o=result["outputs"][0]
+          assert o["shape"]==[1,10] and len(o["data"])==10
+          assert all(math.isfinite(x) and 0 <= x <= 1 for x in o["data"])
+          assert abs(sum(o["data"])-1)<1e-5
+          json.dump(result,open("reports/runtime/final-inference.json","w"),indent=2)
+          PY
+          docker rm -f final-inference
+          mkdir -p "$RUNNER_TEMP/tampered"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path("artifacts/fashion_cnn.safetensors")
+          x=bytearray(p.read_bytes())
+          x[-1]^=1
+          (Path(os.environ["RUNNER_TEMP"])/"tampered"/p.name).write_bytes(x)
+          PY
+          set +e
+          timeout 30s docker run --name tampered-test --memory 1g --cpus 1 -v "$RUNNER_TEMP/tampered:/models:ro" -e EXPECTED_MODEL_SHA256="$EXPECTED_MODEL_SHA256" "$FINAL_IMAGE" > reports/runtime/tampered-weights.log 2>&1
+          code=$?
+          set -e
+          docker rm -f tampered-test || true
+          test "$code" -ne 0 && test "$code" -ne 124
+          grep -Ei 'sha.?256|hash|integrity' reports/runtime/tampered-weights.log
+      - name: Enforce reviewed vulnerability policy
+        run: python3 security/validate_runtime.py --scope final-serving --inspect reports/runtime/final-image-inspect.json
+      - name: Upload scan evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-serving-security-evidence
+          path: reports/runtime/
+          retention-days: 30
+      - name: Preserve exactly the scanned image
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-serving-image
+          path: |
+            ${{ runner.temp }}/serving.tar
+            ${{ runner.temp }}/image-id.txt
+          compression-level: 0
+          retention-days: 1
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-serving-image
+          path: image
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v2.6.5
+      - name: Publish and sign the exact scanned image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          docker load -i image/serving.tar
+          test "$(docker image inspect fashion-serving:1.2.0 --format '{{.Id}}')" = "$(cat image/image-id.txt)"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          remote="ghcr.io/salmagarboune/fashion-serving:1.2.0-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker tag fashion-serving:1.2.0 "$remote"
+          docker push "$remote"
+          ref="$(docker image inspect "$remote" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep '^ghcr.io/salmagarboune/fashion-serving@sha256:' | head -1)"
+          test -n "$ref"
+          cosign sign --yes "$ref"
+          cosign verify "$ref" --certificate-identity "https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/release-serving.yml@refs/heads/main" --certificate-oidc-issuer "https://token.actions.githubusercontent.com" > signature-verification.json
+          printf '%s\n' "$ref" > serving-ref.txt
+          echo "Serving image: $ref" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-serving-reference
+          path: |
+            serving-ref.txt
+            signature-verification.json
+          retention-days: 30

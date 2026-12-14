@@ -1,0 +1,8 @@
+﻿{
+    "actual_sha256":  "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182",
+    "passed":  true,
+    "modelkit_digest":  "sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1",
+    "modelkit_version":  "1.2.0",
+    "serialization":  "safetensors",
+    "expected_sha256":  "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182"
+}

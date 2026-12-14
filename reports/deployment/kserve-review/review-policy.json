@@ -1,0 +1,351 @@
+{
+  "apiVersion": "policies.kyverno.io/v1",
+  "kind": "ImageValidatingPolicy",
+  "metadata": {
+    "annotations": {
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"policies.kyverno.io/v1\",\"kind\":\"ImageValidatingPolicy\",\"metadata\":{\"annotations\":{},\"name\":\"verify-modelkit-signature-review\"},\"spec\":{\"attestors\":[{\"cosign\":{\"ctlog\":{\"url\":\"https://rekor.sigstore.dev\"},\"keyless\":{\"identities\":[{\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main\"}]}},\"name\":\"trusted\"}],\"credentials\":{\"secrets\":[\"ghcr-read\"]},\"evaluation\":{\"background\":{\"enabled\":false}},\"failurePolicy\":\"Fail\",\"images\":[{\"expression\":\"object.spec.initContainers.filter(c, c.name == 'modelkit-init').map(c, c.env.filter(e, e.name == 'MODELKIT_REF')[0].value)\",\"name\":\"modelkits\"}],\"matchConstraints\":{\"namespaceSelector\":{\"matchLabels\":{\"kubernetes.io/metadata.name\":\"secure-ml-review\"}},\"resourceRules\":[{\"apiGroups\":[\"\"],\"apiVersions\":[\"v1\"],\"operations\":[\"CREATE\",\"UPDATE\"],\"resources\":[\"pods\"]}]},\"matchImageReferences\":[{\"glob\":\"ghcr.io/salmagarboune/fashion-mnist-secure-modelkit*\"}],\"validationActions\":[\"Deny\"],\"validationConfigurations\":{\"mutateDigest\":false,\"required\":true,\"verifyDigest\":true},\"validations\":[{\"expression\":\"images.modelkits.size() \\u003e 0 \\u0026\\u0026 images.modelkits.all(i, verifyImageSignatures(i, [attestors.trusted]) \\u003e 0)\",\"message\":\"verify-modelkit-signature-review: trusted Cosign signature required\"}],\"webhookConfiguration\":{\"timeoutSeconds\":30}}}\n"
+    },
+    "creationTimestamp": "2026-12-14T18:27:42Z",
+    "generation": 1,
+    "name": "verify-modelkit-signature-review",
+    "resourceVersion": "57160",
+    "uid": "b5080839-0615-4e4f-abee-0197a7f816d8"
+  },
+  "spec": {
+    "attestors": [
+      {
+        "cosign": {
+          "ctlog": {
+            "url": "https://rekor.sigstore.dev"
+          },
+          "keyless": {
+            "identities": [
+              {
+                "issuer": "https://token.actions.githubusercontent.com",
+                "subject": "https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main"
+              }
+            ]
+          }
+        },
+        "name": "trusted"
+      }
+    ],
+    "credentials": {
+      "secrets": [
+        "ghcr-read"
+      ]
+    },
+    "evaluation": {
+      "background": {
+        "enabled": false
+      }
+    },
+    "failurePolicy": "Fail",
+    "images": [
+      {
+        "expression": "object.spec.initContainers.filter(c, c.name == 'modelkit-init').map(c, c.env.filter(e, e.name == 'MODELKIT_REF')[0].value)",
+        "name": "modelkits"
+      }
+    ],
+    "matchConstraints": {
+      "namespaceSelector": {
+        "matchLabels": {
+          "kubernetes.io/metadata.name": "secure-ml-review"
+        }
+      },
+      "resourceRules": [
+        {
+          "apiGroups": [
+            ""
+          ],
+          "apiVersions": [
+            "v1"
+          ],
+          "operations": [
+            "CREATE",
+            "UPDATE"
+          ],
+          "resources": [
+            "pods"
+          ]
+        }
+      ]
+    },
+    "matchImageReferences": [
+      {
+        "glob": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit*"
+      }
+    ],
+    "validationActions": [
+      "Deny"
+    ],
+    "validationConfigurations": {
+      "mutateDigest": false,
+      "required": true,
+      "verifyDigest": true
+    },
+    "validations": [
+      {
+        "expression": "images.modelkits.size() > 0 && images.modelkits.all(i, verifyImageSignatures(i, [attestors.trusted]) > 0)",
+        "message": "verify-modelkit-signature-review: trusted Cosign signature required"
+      }
+    ],
+    "webhookConfiguration": {
+      "timeoutSeconds": 30
+    }
+  },
+  "status": {
+    "autogen": {
+      "configs": {
+        "cronjobs": {
+          "spec": {
+            "attestors": [
+              {
+                "cosign": {
+                  "ctlog": {
+                    "url": "https://rekor.sigstore.dev"
+                  },
+                  "keyless": {
+                    "identities": [
+                      {
+                        "issuer": "https://token.actions.githubusercontent.com",
+                        "subject": "https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main"
+                      }
+                    ]
+                  }
+                },
+                "name": "trusted"
+              }
+            ],
+            "credentials": {
+              "secrets": [
+                "ghcr-read"
+              ]
+            },
+            "evaluation": {
+              "background": {
+                "enabled": false
+              }
+            },
+            "failurePolicy": "Fail",
+            "images": [
+              {
+                "expression": "object.spec.jobTemplate.spec.template.spec.initContainers.filter(c, c.name == 'modelkit-init').map(c, c.env.filter(e, e.name == 'MODELKIT_REF')[0].value)",
+                "name": "modelkits"
+              }
+            ],
+            "matchConstraints": {
+              "namespaceSelector": {
+                "matchLabels": {
+                  "kubernetes.io/metadata.name": "secure-ml-review"
+                }
+              },
+              "resourceRules": [
+                {
+                  "apiGroups": [
+                    "batch"
+                  ],
+                  "apiVersions": [
+                    "v1"
+                  ],
+                  "operations": [
+                    "CREATE",
+                    "UPDATE"
+                  ],
+                  "resources": [
+                    "cronjobs"
+                  ]
+                }
+              ]
+            },
+            "matchImageReferences": [
+              {
+                "glob": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit*"
+              }
+            ],
+            "validationActions": [
+              "Deny"
+            ],
+            "validationConfigurations": {
+              "mutateDigest": false,
+              "required": true,
+              "verifyDigest": true
+            },
+            "validations": [
+              {
+                "expression": "images.modelkits.size() > 0 && images.modelkits.all(i, verifyImageSignatures(i, [attestors.trusted]) > 0)",
+                "message": "verify-modelkit-signature-review: trusted Cosign signature required"
+              }
+            ],
+            "webhookConfiguration": {
+              "timeoutSeconds": 30
+            }
+          },
+          "targets": [
+            {
+              "group": "batch",
+              "kind": "CronJob",
+              "resource": "cronjobs",
+              "version": "v1"
+            }
+          ]
+        },
+        "defaults": {
+          "spec": {
+            "attestors": [
+              {
+                "cosign": {
+                  "ctlog": {
+                    "url": "https://rekor.sigstore.dev"
+                  },
+                  "keyless": {
+                    "identities": [
+                      {
+                        "issuer": "https://token.actions.githubusercontent.com",
+                        "subject": "https://github.com/salmagarboune/secure-model-supply-chain/.github/workflows/publish-modelkit.yml@refs/heads/main"
+                      }
+                    ]
+                  }
+                },
+                "name": "trusted"
+              }
+            ],
+            "credentials": {
+              "secrets": [
+                "ghcr-read"
+              ]
+            },
+            "evaluation": {
+              "background": {
+                "enabled": false
+              }
+            },
+            "failurePolicy": "Fail",
+            "images": [
+              {
+                "expression": "object.spec.template.spec.initContainers.filter(c, c.name == 'modelkit-init').map(c, c.env.filter(e, e.name == 'MODELKIT_REF')[0].value)",
+                "name": "modelkits"
+              }
+            ],
+            "matchConstraints": {
+              "namespaceSelector": {
+                "matchLabels": {
+                  "kubernetes.io/metadata.name": "secure-ml-review"
+                }
+              },
+              "resourceRules": [
+                {
+                  "apiGroups": [
+                    "apps"
+                  ],
+                  "apiVersions": [
+                    "v1"
+                  ],
+                  "operations": [
+                    "CREATE",
+                    "UPDATE"
+                  ],
+                  "resources": [
+                    "daemonsets",
+                    "deployments",
+                    "replicasets",
+                    "statefulsets"
+                  ]
+                },
+                {
+                  "apiGroups": [
+                    "batch"
+                  ],
+                  "apiVersions": [
+                    "v1"
+                  ],
+                  "operations": [
+                    "CREATE",
+                    "UPDATE"
+                  ],
+                  "resources": [
+                    "jobs"
+                  ]
+                }
+              ]
+            },
+            "matchImageReferences": [
+              {
+                "glob": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit*"
+              }
+            ],
+            "validationActions": [
+              "Deny"
+            ],
+            "validationConfigurations": {
+              "mutateDigest": false,
+              "required": true,
+              "verifyDigest": true
+            },
+            "validations": [
+              {
+                "expression": "images.modelkits.size() > 0 && images.modelkits.all(i, verifyImageSignatures(i, [attestors.trusted]) > 0)",
+                "message": "verify-modelkit-signature-review: trusted Cosign signature required"
+              }
+            ],
+            "webhookConfiguration": {
+              "timeoutSeconds": 30
+            }
+          },
+          "targets": [
+            {
+              "group": "apps",
+              "kind": "DaemonSet",
+              "resource": "daemonsets",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "kind": "Deployment",
+              "resource": "deployments",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "kind": "ReplicaSet",
+              "resource": "replicasets",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "kind": "StatefulSet",
+              "resource": "statefulsets",
+              "version": "v1"
+            },
+            {
+              "group": "batch",
+              "kind": "Job",
+              "resource": "jobs",
+              "version": "v1"
+            }
+          ]
+        }
+      }
+    },
+    "conditionStatus": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-14T18:27:42Z",
+          "message": "Background scanning disabled; reporting permissions not required.",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "RBACPermissionsGranted"
+        },
+        {
+          "lastTransitionTime": "2026-12-14T18:27:42Z",
+          "message": "Webhook configured.",
+          "reason": "Succeeded",
+          "status": "True",
+          "type": "WebhookConfigured"
+        }
+      ],
+      "message": "",
+      "ready": true
+    }
+  }
+}

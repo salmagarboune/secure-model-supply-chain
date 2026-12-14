@@ -1,0 +1,82 @@
+[
+    {
+        "Id": "sha256:a176d9e6a6747c57412bc35a2656b306a51bf987ab52f15dbd6c9f910e0fbaac",
+        "RepoTags": [
+            "fashion-review-local:ba7e9ee"
+        ],
+        "RepoDigests": [
+            "fashion-review-local@sha256:a176d9e6a6747c57412bc35a2656b306a51bf987ab52f15dbd6c9f910e0fbaac"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-14T19:27:04.290818778Z",
+        "Config": {
+            "User": "10001:10001",
+            "ExposedPorts": {
+                "8080/tcp": {}
+            },
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+                "PYTHON_VERSION=3.11.18",
+                "PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290",
+                "PYTHONUNBUFFERED=1",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PIP_NO_CACHE_DIR=1",
+                "OMP_NUM_THREADS=1",
+                "MKL_NUM_THREADS=1",
+                "MODEL_PATH=/models/fashion_cnn.safetensors"
+            ],
+            "Cmd": [
+                "uvicorn",
+                "inference_server:app",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8080",
+                "--workers",
+                "1"
+            ],
+            "WorkingDir": "/app",
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 1503202477,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+                "sha256:87580868fddd35ea220200fd8291dc6fad807c2e7d6c40fa57a40b8baf227210",
+                "sha256:091c101662453e73d920ee66262c81c9d836f405b278a5d8d310490f89bd9244",
+                "sha256:7d3798b9daa6a3964ae34738ee9b899d0c086fcb4f6538efd2a874187ae33423",
+                "sha256:00f3f4ddaee16c549ef606767f752f4dfda2fb0bfd4fc7bc438a1c599559e986",
+                "sha256:d7166fa3877b838c96b7836292ee6c9a54ab7fc26b6e48b60af6be19b2106484",
+                "sha256:f98e4c22a3308ce224d5e3d71e6266f263c798e48ea3c1fdca0c10f52b588ede",
+                "sha256:55d2ad85ab931fcf1b10f0e18b407e0d9de8ebf63ec678827f5f1ae424c84cd7",
+                "sha256:fb118864b9584abb12efd5f363c3e44bd920a4ee501eeb0ff3b1ea020b6cd51d",
+                "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+                "sha256:d7f1cef006c06502fa77a420c5a2373b0df21449ce79e062862bde88536104ab",
+                "sha256:0e3b520dae0b3f0d11bb2273dc4deb5e3454f686f3f16fd6b1af271e9958c677",
+                "sha256:ec7f81915769b42cf7302370def95c3c2cd999ad819def65d1f72b826d749cfa",
+                "sha256:06d24e56b9d323935ad01208cb7c00def9bf2d0ce7aed6d3fe066ae587755ca4"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-14T19:27:07.704461423Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:a176d9e6a6747c57412bc35a2656b306a51bf987ab52f15dbd6c9f910e0fbaac",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "l1jdc33kjp29d53gnftmbj58t",
+                    "CreatedAt": "2026-12-14T19:27:10.216349727Z"
+                }
+            ]
+        }
+    }
+]

@@ -1,0 +1,9 @@
+﻿===== SECURE MODELKIT VERIFIER =====
+Version: 1.2.0
+Artifact: ghcr.io/salmagarboune/fashion-mnist-secure-modelkit@sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1
+[PASS] Cosign signature
+[PASS] SLSA provenance
+[PASS] Approved Git commit
+[PASS] Model SHA-256 in provenance
+[PASS] ModelKit pulled by digest
+MODELKIT VERIFICATION PASSED

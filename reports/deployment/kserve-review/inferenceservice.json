@@ -1,0 +1,155 @@
+{
+  "apiVersion": "serving.kserve.io/v1beta1",
+  "kind": "InferenceService",
+  "metadata": {
+    "name": "fashion-cnn-review",
+    "namespace": "secure-ml-review",
+    "annotations": {
+      "serving.kserve.io/deploymentMode": "Standard"
+    }
+  },
+  "spec": {
+    "predictor": {
+      "minReplicas": 1,
+      "maxReplicas": 1,
+      "automountServiceAccountToken": false,
+      "securityContext": {
+        "fsGroup": 10001,
+        "seccompProfile": {
+          "type": "RuntimeDefault"
+        }
+      },
+      "initContainers": [
+        {
+          "name": "modelkit-init",
+          "image": "fashion-review-local:ba7e9ee",
+          "imagePullPolicy": "Never",
+          "command": [
+            "python",
+            "-c",
+            "import hashlib, pathlib, shutil, os; src=pathlib.Path('/app/review-model.safetensors'); h=hashlib.sha256(src.read_bytes()).hexdigest(); assert h==os.environ['EXPECTED_MODEL_SHA256'], 'model SHA-256 mismatch'; dest=pathlib.Path('/models/fashion_cnn.safetensors'); shutil.copyfile(src,dest); dest.chmod(0o444); print('VERIFIED REVIEW MODEL READY:',h,flush=True)"
+          ],
+          "env": [
+            {
+              "name": "MODELKIT_REF",
+              "value": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit@sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1"
+            },
+            {
+              "name": "EXPECTED_MODEL_SHA256",
+              "value": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182"
+            }
+          ],
+          "securityContext": {
+            "runAsNonRoot": true,
+            "runAsUser": 10001,
+            "runAsGroup": 10001,
+            "allowPrivilegeEscalation": false,
+            "readOnlyRootFilesystem": true,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "resources": {
+            "requests": {
+              "cpu": "50m",
+              "memory": "32Mi"
+            },
+            "limits": {
+              "cpu": "250m",
+              "memory": "128Mi"
+            }
+          },
+          "volumeMounts": [
+            {
+              "name": "verified-model",
+              "mountPath": "/models"
+            }
+          ]
+        }
+      ],
+      "containers": [
+        {
+          "name": "kserve-container",
+          "image": "fashion-review-local:ba7e9ee",
+          "imagePullPolicy": "Never",
+          "env": [
+            {
+              "name": "EXPECTED_MODEL_SHA256",
+              "value": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182"
+            }
+          ],
+          "ports": [
+            {
+              "containerPort": 8080
+            }
+          ],
+          "securityContext": {
+            "runAsNonRoot": true,
+            "runAsUser": 10001,
+            "runAsGroup": 10001,
+            "allowPrivilegeEscalation": false,
+            "readOnlyRootFilesystem": true,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "resources": {
+            "requests": {
+              "cpu": "100m",
+              "memory": "256Mi"
+            },
+            "limits": {
+              "cpu": "1",
+              "memory": "1Gi"
+            }
+          },
+          "readinessProbe": {
+            "httpGet": {
+              "path": "/v2/health/ready",
+              "port": 8080
+            },
+            "periodSeconds": 5,
+            "failureThreshold": 18
+          },
+          "livenessProbe": {
+            "httpGet": {
+              "path": "/v2/health/live",
+              "port": 8080
+            },
+            "periodSeconds": 15,
+            "failureThreshold": 6
+          },
+          "volumeMounts": [
+            {
+              "name": "verified-model",
+              "mountPath": "/models",
+              "readOnly": true
+            },
+            {
+              "name": "tmp",
+              "mountPath": "/tmp"
+            }
+          ]
+        }
+      ],
+      "volumes": [
+        {
+          "name": "verified-model",
+          "emptyDir": {
+            "sizeLimit": "20Mi"
+          }
+        },
+        {
+          "name": "tmp",
+          "emptyDir": {
+            "sizeLimit": "64Mi"
+          }
+        }
+      ]
+    }
+  }
+}

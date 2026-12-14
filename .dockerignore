@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+__pycache__
+**/__pycache__
+.pytest_cache
+data/
+artifacts/
+experiments/
+reports/
+tests/
+docs/
+provenance/
+*.pth
+*.pt
+*.safetensors

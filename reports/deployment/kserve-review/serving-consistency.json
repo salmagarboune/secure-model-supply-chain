@@ -1,0 +1,9 @@
+{
+  "test_samples": 100,
+  "local_accuracy": 94.0,
+  "api_accuracy": 94.0,
+  "prediction_mismatches": 0,
+  "prediction_agreement_percent": 100.0,
+  "maximum_probability_difference": 2.384185791015625e-07,
+  "passed": true
+}

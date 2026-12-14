@@ -1,0 +1,40 @@
+name: Unsigned ModelKit admission experiment
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/modelkit-admission-ci.yml"
+      - "deployment/final/test_unsigned_review.sh"
+      - "deployment/final/render.py"
+      - "artifacts/fashion_cnn.safetensors"
+      - "security/modelkit_verifier/release-config.json"
+      - "kyverno-values.yaml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unsigned-modelkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1.14.0
+        with:
+          cluster_name: modelkit-review-ci
+          version: v0.33.0
+          node_image: kindest/node:v1.37.0
+          wait: 120s
+      - name: Install Kyverno in disposable cluster
+        run: |
+          helm repo add kyverno https://kyverno.github.io/kyverno/
+          helm repo update
+          helm upgrade --install kyverno kyverno/kyverno --version 3.10.0 --namespace kyverno --create-namespace -f kyverno-values.yaml --wait --timeout 5m
+      - name: Verify rejection of a real unsigned ModelKit
+        run: bash deployment/final/test_unsigned_review.sh
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-modelkit-admission-evidence
+          path: reports/admission-ci/
+          retention-days: 30
