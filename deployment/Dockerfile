@@ -22,14 +22,15 @@ RUN python -m pip install --no-cache-dir \
 
 COPY deployment/requirements-runtime.txt /app/requirements.txt
 
+# Install pinned runtime dependencies.
 RUN python -m pip install --no-cache-dir \
-    -r /app/requirements.txt \
-    && python -m pip check
+    -r /app/requirements.txt
 
-# Remove unnecessary build tools and vendored dependencies.
-RUN python -m pip uninstall -y setuptools wheel \
+# Retain setuptools because PyTorch requires it.
+# Upgrade wheel to a patched candidate version.
+RUN python -m pip install --no-cache-dir wheel==0.46.3 \
     && python -m pip check \
-    && python -c "import torch, safetensors, fastapi, uvicorn"
+    && python -c "import torch, safetensors, fastapi, uvicorn, setuptools"
 
 COPY src/model.py /app/model.py
 COPY deployment/inference_server.py /app/inference_server.py
