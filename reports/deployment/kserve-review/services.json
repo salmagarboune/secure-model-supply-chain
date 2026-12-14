@@ -1,0 +1,57 @@
+[
+  {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "annotations": {
+        "serving.kserve.io/deploymentMode": "Standard"
+      },
+      "creationTimestamp": "2026-12-14T19:30:14Z",
+      "labels": {
+        "app": "isvc.fashion-cnn-review-predictor",
+        "component": "predictor",
+        "serving.kserve.io/inferenceservice": "fashion-cnn-review"
+      },
+      "name": "fashion-cnn-review-predictor",
+      "namespace": "secure-ml-review",
+      "ownerReferences": [
+        {
+          "apiVersion": "serving.kserve.io/v1beta1",
+          "blockOwnerDeletion": true,
+          "controller": true,
+          "kind": "InferenceService",
+          "name": "fashion-cnn-review",
+          "uid": "decd547c-2076-4b5d-b894-d7470df4e0a4"
+        }
+      ],
+      "resourceVersion": "65990",
+      "uid": "ff8ff24b-9e9b-44da-a372-1ec8ad5052a9"
+    },
+    "spec": {
+      "clusterIP": "10.96.107.218",
+      "clusterIPs": [
+        "10.96.107.218"
+      ],
+      "internalTrafficPolicy": "Cluster",
+      "ipFamilies": [
+        "IPv4"
+      ],
+      "ipFamilyPolicy": "SingleStack",
+      "ports": [
+        {
+          "port": 80,
+          "protocol": "TCP",
+          "targetPort": 8080
+        }
+      ],
+      "selector": {
+        "app": "isvc.fashion-cnn-review-predictor"
+      },
+      "sessionAffinity": "None",
+      "type": "ClusterIP"
+    },
+    "status": {
+      "loadBalancer": {}
+    }
+  }
+]

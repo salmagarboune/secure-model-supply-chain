@@ -1,0 +1,19 @@
+Processed 16/100 images
+Processed 32/100 images
+Processed 48/100 images
+Processed 64/100 images
+Processed 80/100 images
+Processed 96/100 images
+Processed 100/100 images
+
+===== SERVING CONSISTENCY RESULTS =====
+{
+    "test_samples": 100,
+    "local_accuracy": 94.0,
+    "api_accuracy": 94.0,
+    "prediction_mismatches": 0,
+    "prediction_agreement_percent": 100.0,
+    "maximum_probability_difference": 2.384185791015625e-07,
+    "passed": true
+}
+SERVING CONSISTENCY PASSED

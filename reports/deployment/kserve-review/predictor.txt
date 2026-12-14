@@ -1,0 +1,9 @@
+/usr/local/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+[PASS] Runtime model integrity
+Safetensors model loaded successfully
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     10.244.0.1:56550 - "GET /v2/health/ready HTTP/1.1" 200 OK

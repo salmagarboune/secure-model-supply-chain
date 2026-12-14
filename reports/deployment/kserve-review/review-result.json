@@ -1,0 +1,14 @@
+{
+  "mode": "controlled local review only; not release",
+  "source_revision": "ba7e9ee5d82b56d098c623bcf32fba5355904a41",
+  "signed_modelkit": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit@sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1",
+  "verified_weights_sha256": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182",
+  "runtime_release_approved": false,
+  "signed_serving_image": false,
+  "model_pulled_inside_kserve": false,
+  "passed": true,
+  "predictor": "fashion-cnn-review-predictor-5fddc669-c2nmh",
+  "prediction_agreement_percent": 100.0,
+  "test_samples": 100,
+  "review_resource_deleted": true
+}

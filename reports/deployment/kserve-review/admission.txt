@@ -1,0 +1,1 @@
+pod/fashion-cnn-review-dryrun created (server dry run)

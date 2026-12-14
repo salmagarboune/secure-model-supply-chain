@@ -1,0 +1,214 @@
+{
+    "apiVersion": "serving.kserve.io/v1beta1",
+    "kind": "InferenceService",
+    "metadata": {
+        "annotations": {
+            "serving.kserve.io/deploymentMode": "Standard"
+        },
+        "creationTimestamp": "2026-12-14T19:30:12Z",
+        "finalizers": [
+            "inferenceservice.finalizers"
+        ],
+        "generation": 1,
+        "name": "fashion-cnn-review",
+        "namespace": "secure-ml-review",
+        "resourceVersion": "66118",
+        "uid": "decd547c-2076-4b5d-b894-d7470df4e0a4"
+    },
+    "spec": {
+        "predictor": {
+            "automountServiceAccountToken": false,
+            "containers": [
+                {
+                    "env": [
+                        {
+                            "name": "EXPECTED_MODEL_SHA256",
+                            "value": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182"
+                        }
+                    ],
+                    "image": "fashion-review-local:ba7e9ee",
+                    "imagePullPolicy": "Never",
+                    "livenessProbe": {
+                        "failureThreshold": 6,
+                        "httpGet": {
+                            "path": "/v2/health/live",
+                            "port": 8080,
+                            "protocol": "TCP"
+                        },
+                        "periodSeconds": 15
+                    },
+                    "name": "kserve-container",
+                    "ports": [
+                        {
+                            "containerPort": 8080,
+                            "protocol": "TCP"
+                        }
+                    ],
+                    "readinessProbe": {
+                        "failureThreshold": 18,
+                        "httpGet": {
+                            "path": "/v2/health/ready",
+                            "port": 8080,
+                            "protocol": "TCP"
+                        },
+                        "periodSeconds": 5
+                    },
+                    "resources": {
+                        "limits": {
+                            "cpu": "1",
+                            "memory": "1Gi"
+                        },
+                        "requests": {
+                            "cpu": "100m",
+                            "memory": "256Mi"
+                        }
+                    },
+                    "securityContext": {
+                        "allowPrivilegeEscalation": false,
+                        "capabilities": {
+                            "drop": [
+                                "ALL"
+                            ]
+                        },
+                        "readOnlyRootFilesystem": true,
+                        "runAsGroup": 10001,
+                        "runAsNonRoot": true,
+                        "runAsUser": 10001
+                    },
+                    "volumeMounts": [
+                        {
+                            "mountPath": "/models",
+                            "name": "verified-model",
+                            "readOnly": true
+                        },
+                        {
+                            "mountPath": "/tmp",
+                            "name": "tmp"
+                        }
+                    ]
+                }
+            ],
+            "initContainers": [
+                {
+                    "command": [
+                        "python",
+                        "-c",
+                        "import hashlib, pathlib, shutil, os; src=pathlib.Path('/app/review-model.safetensors'); h=hashlib.sha256(src.read_bytes()).hexdigest(); assert h==os.environ['EXPECTED_MODEL_SHA256'], 'model SHA-256 mismatch'; dest=pathlib.Path('/models/fashion_cnn.safetensors'); shutil.copyfile(src,dest); dest.chmod(0o444); print('VERIFIED REVIEW MODEL READY:',h,flush=True)"
+                    ],
+                    "env": [
+                        {
+                            "name": "MODELKIT_REF",
+                            "value": "ghcr.io/salmagarboune/fashion-mnist-secure-modelkit@sha256:80ffcddf03876a1369ec93520536cc1df54fc3f01f0fd6ce501be3749a5878e1"
+                        },
+                        {
+                            "name": "EXPECTED_MODEL_SHA256",
+                            "value": "ca8676023a08ca1e1760809732945f6291cadbef5c12b463398b5b54fa322182"
+                        }
+                    ],
+                    "image": "fashion-review-local:ba7e9ee",
+                    "imagePullPolicy": "Never",
+                    "name": "modelkit-init",
+                    "resources": {
+                        "limits": {
+                            "cpu": "250m",
+                            "memory": "128Mi"
+                        },
+                        "requests": {
+                            "cpu": "50m",
+                            "memory": "32Mi"
+                        }
+                    },
+                    "securityContext": {
+                        "allowPrivilegeEscalation": false,
+                        "capabilities": {
+                            "drop": [
+                                "ALL"
+                            ]
+                        },
+                        "readOnlyRootFilesystem": true,
+                        "runAsGroup": 10001,
+                        "runAsNonRoot": true,
+                        "runAsUser": 10001
+                    },
+                    "volumeMounts": [
+                        {
+                            "mountPath": "/models",
+                            "name": "verified-model"
+                        }
+                    ]
+                }
+            ],
+            "maxReplicas": 1,
+            "minReplicas": 1,
+            "securityContext": {
+                "fsGroup": 10001,
+                "seccompProfile": {
+                    "type": "RuntimeDefault"
+                }
+            },
+            "volumes": [
+                {
+                    "emptyDir": {
+                        "sizeLimit": "20Mi"
+                    },
+                    "name": "verified-model"
+                },
+                {
+                    "emptyDir": {
+                        "sizeLimit": "64Mi"
+                    },
+                    "name": "tmp"
+                }
+            ]
+        }
+    },
+    "status": {
+        "address": {
+            "url": "http://fashion-cnn-review-predictor.secure-ml-review.svc.cluster.local"
+        },
+        "components": {
+            "predictor": {
+                "url": "http://fashion-cnn-review-predictor-secure-ml-review.example.com"
+            }
+        },
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-14T19:30:15Z",
+                "status": "True",
+                "type": "IngressReady"
+            },
+            {
+                "lastTransitionTime": "2026-12-14T19:30:42Z",
+                "message": "ReplicaSet \"fashion-cnn-review-predictor-5fddc669\" has successfully progressed.",
+                "reason": "NewReplicaSetAvailable",
+                "status": "True",
+                "type": "PredictorReady"
+            },
+            {
+                "lastTransitionTime": "2026-12-14T19:30:42Z",
+                "status": "True",
+                "type": "Ready"
+            },
+            {
+                "lastTransitionTime": "2026-12-14T19:30:15Z",
+                "severity": "Info",
+                "status": "False",
+                "type": "Stopped"
+            }
+        ],
+        "deploymentMode": "Standard",
+        "modelStatus": {
+            "copies": {
+                "failedCopies": 0,
+                "totalCopies": 1
+            },
+            "states": {
+                "activeModelState": "Loaded",
+                "targetModelState": "Loaded"
+            },
+            "transitionStatus": "UpToDate"
+        },
+        "observedGeneration": 1,
+        "url": "http://fashion-cnn-review-secure-ml-review.example.com"
+    }
+}
